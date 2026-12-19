@@ -1,0 +1,107 @@
+[
+  {
+    "id": "e01",
+    "from": "deals@urbanthreads.example",
+    "date": "2026-12-01T09:12:00",
+    "subject": "Cyber Week 全场 7 折，仅限本周",
+    "body": "Urban Threads Cyber Week 大促：全场服饰 7 折，外套额外再减 50 元。活动截止 12 月 6 日 23:59。"
+  },
+  {
+    "id": "e02",
+    "from": "news@stridesports.example",
+    "date": "2026-12-02T08:30:00",
+    "subject": "Running shoes 30% off this week",
+    "body": "Our winter sale is live: 30% off all running shoes and 20% off apparel with code WINTER30. Ends Sunday, Dec 6."
+  },
+  {
+    "id": "e03",
+    "from": "promo@freshmart.example",
+    "date": "2026-11-30T18:05:00",
+    "subject": "鲜果超市本周满减：满 199 减 60",
+    "body": "本周（11/30-12/6）生鲜满 199 减 60，进口水果第二件半价。会员额外 95 折。"
+  },
+  {
+    "id": "e04",
+    "from": "hello@learnhub.example",
+    "date": "2026-12-03T12:00:00",
+    "subject": "课程优惠码：全站课程 5 折",
+    "body": "使用优惠码 LEARN50，LearnHub 全站编程课程 5 折，限时 72 小时，12 月 6 日截止。"
+  },
+  {
+    "id": "e05",
+    "from": "offers@cloudbox.example",
+    "date": "2026-12-04T10:20:00",
+    "subject": "Upgrade your storage: 2TB plan 40% off",
+    "body": "Limited-time discount: get the 2TB annual plan at 40% off. Offer valid until December 10."
+  },
+  {
+    "id": "e06",
+    "from": "deals@urbanthreads.example",
+    "date": "2026-11-24T09:00:00",
+    "subject": "黑五预热：全场 8 折",
+    "body": "Urban Threads 黑色星期五预热，全场 8 折，11 月 29 日结束。"
+  },
+  {
+    "id": "e07",
+    "from": "sales@gadgetzone.example",
+    "date": "2026-11-27T07:45:00",
+    "subject": "Black Friday: headphones up to 50% off",
+    "body": "Black Friday sale on headphones and speakers, up to 50% off. Sale ends Nov 29."
+  },
+  {
+    "id": "e08",
+    "from": "manager@company.example",
+    "date": "2026-12-01T14:10:00",
+    "subject": "周四项目评审会议",
+    "body": "大家好，周四下午 3 点在 3 楼会议室做 Q4 项目评审，请提前准备进度汇报。"
+  },
+  {
+    "id": "e09",
+    "from": "billing@powergrid.example",
+    "date": "2026-12-02T06:00:00",
+    "subject": "11 月电费账单",
+    "body": "您 11 月的电费为 236.40 元，请于 12 月 15 日前缴纳。"
+  },
+  {
+    "id": "e10",
+    "from": "notify@swiftexpress.example",
+    "date": "2026-12-03T16:25:00",
+    "subject": "您的快递已到达驿站",
+    "body": "您的包裹（运单号 SE2026120388）已到达小区驿站，取件码 6-2-1087，请尽快领取。"
+  },
+  {
+    "id": "e11",
+    "from": "amy@friends.example",
+    "date": "2026-12-02T21:40:00",
+    "subject": "周末一起吃火锅？",
+    "body": "周六晚上有空吗？想去新开的那家火锅店，听说味道不错。"
+  },
+  {
+    "id": "e12",
+    "from": "noreply@github.com",
+    "date": "2026-12-04T11:02:00",
+    "subject": "[mail-agent] New issue opened",
+    "body": "A new issue was opened in your repository: 'Add Gmail integration'."
+  },
+  {
+    "id": "e13",
+    "from": "notify@swiftexpress.example",
+    "date": "2026-11-20T10:15:00",
+    "subject": "您的快递已签收",
+    "body": "您的包裹（运单号 SE2026112011）已签收，感谢使用。"
+  },
+  {
+    "id": "e14",
+    "from": "hr@company.example",
+    "date": "2026-11-18T09:30:00",
+    "subject": "年终福利发放通知",
+    "body": "今年的年终福利将于 12 月中旬发放，请在系统中确认收货地址。"
+  },
+  {
+    "id": "e15",
+    "from": "newsletter@techweekly.example",
+    "date": "2026-12-05T08:00:00",
+    "subject": "Tech Weekly #48: AI agents everywhere",
+    "body": "This week's top stories: new agent frameworks, a look at tool calling, and more."
+  }
+]

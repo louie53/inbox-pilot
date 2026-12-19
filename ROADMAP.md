@@ -1,0 +1,20 @@
+# Inbox Pilot 路线
+
+从 Mail-Agent 的"阶段 3 · Python 版"接过来。每一步大约一两次就能做完；做完打勾，并在 PROGRESS.md 记一行。顺序可以改，改了就直接改这个文件。
+形态：先 Python 后端（终端跑通），之后加网页前端（以后可做成 PWA）；不做原生手机 app。
+
+- [ ] 0. 项目骨架：uv + pytest + 假邮件（本步已完成，等打勾）
+- [ ] 1. 骨架：LangGraph 的 agent + search_emails 工具调用，先接假邮件跑通
+  - [ ] 1a. search_emails 纯函数（TDD，对照 TS 版 tools.ts）
+  - [ ] 1b. 用 LangGraph 搭最小图：模型节点 ⇄ 工具节点，终端问一句答一句
+  - [ ] 1c. 多轮对话（checkpointer 记住历史）
+- [ ] 2. Gmail OAuth + 读邮件（自己写）
+- [ ] 3. 邮件分类：每封邮件 → meetup / 订阅续费 / 打折 / 其他 + 关键字段；structured output + 代码校验 + 单元测试
+- [ ] 4. 分类评测：约 30 封真实邮件标注，测分类准确率
+- [ ] 5. 提醒逐个加（基于分类结果）：meetup → 订阅续费 → 打折
+- [ ] 6. create_calendar_event 工具：建之前先问你要不要参加；401 先 refresh 再试，429 退避重试
+- [ ] 7. 定时任务 + 消息队列：处理消息丢失 / 重复消费 / 积压
+- [ ] 8. 长期记忆：偏好存起来，每次带进上下文
+- [ ] 9. 检索历史邮件：BM25 + 向量 + 融合，跟 TS 版手写的 rrf / bm25 对照
+- [ ] 10. 多模型：Qwen 优先，403 AllocationQuota.FreeTierOnly 降级 DeepSeek
+- [ ] 11. 网页前端（FastAPI + 网页聊天界面）
