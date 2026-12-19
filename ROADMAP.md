@@ -3,9 +3,9 @@
 从 Mail-Agent 的"阶段 3 · Python 版"接过来。每一步大约一两次就能做完；做完打勾，并在 PROGRESS.md 记一行。顺序可以改，改了就直接改这个文件。
 形态：先 Python 后端（终端跑通），之后加网页前端（以后可做成 PWA）；不做原生手机 app。
 
-- [ ] 0. 项目骨架：uv + pytest + 假邮件（本步已完成，等打勾）
+- [x] 0. 项目骨架：uv + pytest + 假邮件
 - [ ] 1. 骨架：LangGraph 的 agent + search_emails 工具调用，先接假邮件跑通
-  - [ ] 1a. search_emails 纯函数（TDD，对照 TS 版 tools.ts）
+  - [x] 1a. search_emails 纯函数（TDD，对照 TS 版 tools.ts）
   - [ ] 1b. 用 LangGraph 搭最小图：模型节点 ⇄ 工具节点，终端问一句答一句
   - [ ] 1c. 多轮对话（checkpointer 记住历史）
 - [ ] 2. Gmail OAuth + 读邮件（自己写）

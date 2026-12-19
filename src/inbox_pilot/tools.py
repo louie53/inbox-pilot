@@ -9,11 +9,11 @@ def load_emails() -> list[dict]:
 
 
 def search_emails(
-    emails: list[dict],
-    query: str = "",
-    after: str | None = None,
-    before: str | None = None,
-    limit: int = 10,
+        emails: list[dict],
+        query: str = "",
+        after: str | None = None,
+        before: str | None = None,
+        limit: int = 10,
 ) -> list[dict]:
     """按关键词 + 日期范围过滤邮件，按日期倒序返回。
 
@@ -22,4 +22,19 @@ def search_emails(
     - after / before 是 YYYY-MM-DD，含当天；比较的是邮件 date 的前 10 个字符
     - 按 date 倒序；limit 默认 10，最多 20，limit <= 0 当成默认 10
     """
-    raise NotImplementedError("TODO: 自己实现")
+    words = query.lower().split()
+    matched = []
+    for email in emails:
+        day = email["date"][:10]
+        if after and day < after:
+            continue
+        if before and day > before:
+            continue
+        text = f"{email['from']} {email['subject']} {email['body']}".lower()
+        if words and not any(word in text for word in words):
+            continue
+        matched.append(email)
+    if limit <= 0:
+        limit = 10
+    limit = min(limit, 20)
+    return sorted(matched, key=lambda e: e["date"], reverse=True)[:limit]
