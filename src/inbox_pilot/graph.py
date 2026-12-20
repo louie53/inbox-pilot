@@ -16,7 +16,10 @@ def route_after_model(
         return END
 
 
-def build_graph(model):
+def build_graph(
+        model,
+        checkpointer=None
+):
     def call_model(state):
         response = model.invoke(state["messages"])
         return {"messages": [response]}
@@ -28,4 +31,4 @@ def build_graph(model):
     graph.add_edge(START, "model")
     graph.add_conditional_edges("model", route_after_model)
     graph.add_edge("tools", "model")
-    return graph.compile()
+    return graph.compile(checkpointer=checkpointer)

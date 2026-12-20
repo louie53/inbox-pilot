@@ -1,5 +1,6 @@
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage, HumanMessage
+from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END
 
 from inbox_pilot.graph import build_graph, route_after_model
@@ -39,3 +40,21 @@ def test_graph_calls_tool_then_answers():
     assert [type(m).__name__ for m in messages] == ["HumanMessage", "AIMessage", "ToolMessage", "AIMessage"]
     assert "e01" in messages[2].content  # 工具真的去搜了假邮件
     assert messages[-1].content == "找到 2 封 UrbanThreads 的邮件。"
+
+
+def test_graph_remembers_history_within_same_thread():
+    # 假模型按顺序回答 答1、答2、答3；这次不调工具，只看"记不记得"
+    fake_model = GenericFakeChatModel(messages=iter([AIMessage("答1"), AIMessage("答2"), AIMessage("答3")]))
+    app = build_graph(fake_model, checkpointer=InMemorySaver())
+
+    chat_a = {"configurable": {"thread_id": "a"}}  # thread_id = 对话编号
+    chat_b = {"configurable": {"thread_id": "b"}}
+
+    # 同一个对话 a 里问两句：第二次的结果里应该还留着第一轮
+    app.invoke({"messages": [HumanMessage("问1")]}, chat_a)
+    result = app.invoke({"messages": [HumanMessage("问2")]}, chat_a)
+    assert [m.content for m in result["messages"]] == ["问1", "答1", "问2", "答2"]
+
+    # 换一个对话 b：从头开始，看不到 a 的内容
+    result = app.invoke({"messages": [HumanMessage("问3")]}, chat_b)
+    assert [m.content for m in result["messages"]] == ["问3", "答3"]
