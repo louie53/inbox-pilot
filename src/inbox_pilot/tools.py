@@ -1,6 +1,8 @@
 import json
 from pathlib import Path
 
+from langchain_core.tools import tool
+
 EMAILS_PATH = Path(__file__).resolve().parents[2] / "data" / "emails.json"
 
 
@@ -38,3 +40,19 @@ def search_emails(
         limit = 10
     limit = min(limit, 20)
     return sorted(matched, key=lambda e: e["date"], reverse=True)[:limit]
+
+
+@tool
+def search_emails_tool(
+        query: str = "",
+        after: str | None = None,
+        before: str | None = None,
+        limit: int = 10,
+) -> list[dict]:
+    """按关键词和日期范围搜索用户的邮件，按日期从新到旧返回。
+
+    query：关键词，多个词用空格分开，任一命中即可；留空表示不按关键词过滤。
+    after / before：日期，格式 YYYY-MM-DD，含当天；不限就不传。
+    limit：最多返回几封，默认 10，最多 20。
+    """
+    return search_emails(load_emails(), query=query, after=after, before=before, limit=limit)

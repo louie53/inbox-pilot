@@ -6,7 +6,7 @@
 - [x] 0. 项目骨架：uv + pytest + 假邮件
 - [ ] 1. 骨架：LangGraph 的 agent + search_emails 工具调用，先接假邮件跑通
   - [x] 1a. search_emails 纯函数（TDD，对照 TS 版 tools.ts）
-  - [ ] 1b. 用 LangGraph 搭最小图：模型节点 ⇄ 工具节点，终端问一句答一句
+  - [x] 1b. 用 LangGraph 搭最小图：模型节点 ⇄ 工具节点，终端问一句答一句
   - [ ] 1c. 多轮对话（checkpointer 记住历史）
 - [ ] 2. Gmail OAuth + 读邮件（自己写）
 - [ ] 3. 邮件分类：每封邮件 → meetup / 订阅续费 / 打折 / 其他 + 关键字段；structured output + 代码校验 + 单元测试
