@@ -1,5 +1,7 @@
-from inbox_pilot.gmail_auth import get_credentials
 from googleapiclient.discovery import build
+
+from inbox_pilot.gmail_auth import get_credentials
+from inbox_pilot.gmail_to_email import to_email
 
 
 def get_service():
@@ -17,3 +19,8 @@ def list_recent(service, n=5):
                                                metadataHeaders=["From", "Subject", "Date"]).execute()
         emails.append(email)
     return emails
+
+
+def fetch_recent_emails(service, n=30):
+    emails = list_recent(service, n)
+    return [to_email(m) for m in emails]

@@ -8,7 +8,7 @@
   - [x] 1a. search_emails 纯函数（TDD，对照 TS 版 tools.ts）
   - [x] 1b. 用 LangGraph 搭最小图：模型节点 ⇄ 工具节点，终端问一句答一句
   - [x] 1c. 多轮对话（checkpointer 记住历史）
-- [ ] 2. Gmail OAuth + 读邮件（自己写）
+- [x] 2. Gmail OAuth + 读邮件（自己写）
 - [ ] 3. 邮件分类：每封邮件 → meetup / 订阅续费 / 打折 / 其他 + 关键字段；structured output + 代码校验 + 单元测试
 - [ ] 4. 分类评测：约 30 封真实邮件标注，测分类准确率
 - [ ] 5. 提醒逐个加（基于分类结果）：meetup → 订阅续费 → 打折

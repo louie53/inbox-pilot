@@ -4,6 +4,7 @@ from pathlib import Path
 from langchain_core.tools import tool
 
 EMAILS_PATH = Path(__file__).resolve().parents[2] / "data" / "emails.json"
+_emails = None
 
 
 def load_emails() -> list[dict]:
@@ -55,4 +56,10 @@ def search_emails_tool(
     after / before：日期，格式 YYYY-MM-DD，含当天；不限就不传。
     limit：最多返回几封，默认 10，最多 20。
     """
-    return search_emails(load_emails(), query=query, after=after, before=before, limit=limit)
+    emails = _emails if _emails is not None else load_emails()
+    return search_emails(emails, query=query, after=after, before=before, limit=limit)
+
+
+def set_emails(emails):
+    global _emails
+    _emails = emails

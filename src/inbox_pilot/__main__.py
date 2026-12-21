@@ -4,8 +4,10 @@ from datetime import date
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 
+from inbox_pilot.gmail_fetch import fetch_recent_emails, get_service
 from inbox_pilot.graph import TOOLS, build_graph
 from inbox_pilot.llm import get_llm
+from inbox_pilot.tools import set_emails
 
 
 def main() -> None:
@@ -22,6 +24,9 @@ def main() -> None:
     config = {"configurable": {"thread_id": "terminal"}}
     print("Inbox Pilot：问我邮件相关的问题，直接回车退出。")
     seen = 0
+    if os.environ.get("EMAIL_SOURCE") == "gmail":
+        print("正在从 Gmail 拉最近 30 封邮件…")
+        set_emails(fetch_recent_emails(get_service()))
     while True:
         try:
             question = input("\n你：").strip()
