@@ -68,3 +68,43 @@ def test_classify_email_explains_every_category_to_the_model():
 
     for category in ["meetup", "subscription", "deal", "other"]:
         assert category in llm.sent
+
+
+def test_label_key_fields_are_optional():
+    # 普通邮件没有这些信息：不给也不报错，默认就是 None
+    label = EmailLabel(category="other")
+
+    assert label.key_date is None
+    assert label.location is None
+    assert label.amount is None
+
+
+def test_label_keeps_the_key_fields_the_model_gave():
+    label = EmailLabel(category="meetup", key_date="2026-12-17", location="Auckland CBD", amount="免费")
+
+    assert label.key_date == "2026-12-17"
+    assert label.location == "Auckland CBD"
+    assert label.amount == "免费"
+
+
+@pytest.mark.parametrize("field", ["key_date", "location", "amount"])
+def test_classify_email_explains_every_key_field_to_the_model(field):
+    llm = FakeLLM(EmailLabel(category="meetup"))
+
+    classify_email(EMAIL, llm)
+
+    assert field in llm.sent
+
+
+@pytest.mark.parametrize("bad_date", ["本周四", "17 Dec 2026", "2026-02-30"])
+def test_label_turns_a_bad_key_date_into_none(bad_date):
+    # 日期不能用就当没有，但分类结果要留着，不能整条报错
+    label = EmailLabel(category="meetup", key_date=bad_date)
+
+    assert label.key_date is None
+    assert label.category == "meetup"
+
+
+def test_label_accepts_an_explicit_none_key_date():
+    # 模型常常会明确回一个 null，不能因此崩掉
+    assert EmailLabel(category="other", key_date=None).key_date is None
