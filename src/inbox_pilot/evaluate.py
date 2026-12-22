@@ -1,4 +1,8 @@
+import json
+from pathlib import Path
+
 from inbox_pilot.classify import classify_email
+from inbox_pilot.llm import get_llm
 
 
 def accuracy(labels, predictions):
@@ -15,5 +19,19 @@ def predict(emails, llm):
         try:
             predictions[email["id"]] = classify_email(email, llm).category
         except Exception as error:
-            print(email, error)
+            print(email["id"], error)
     return predictions
+
+
+if __name__ == "__main__":
+    EMAILS = Path(__file__).resolve().parents[2] / "data" / "eval_emails.json"
+    LABELS = Path(__file__).resolve().parents[2] / "data" / "eval_labels.json"
+
+    emails = json.loads(EMAILS.read_text(encoding="utf-8"))
+    labels = json.loads(LABELS.read_text(encoding="utf-8"))
+    predictions = predict(emails, get_llm())
+    score = accuracy(labels, predictions)
+    print('accuracy', score)
+    for email in emails:
+        if labels[email["id"]] != predictions.get(email["id"]):
+            print("标题", email["subject"], "标准答案", labels[email["id"]], "千问答案", predictions.get(email["id"]), )
