@@ -3,9 +3,6 @@ from typing import Literal
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
 
-from inbox_pilot.graph import build_graph, TOOLS
-from inbox_pilot.llm import get_llm
-
 SYSTEM = """你是邮件分类助手。把用户给的一封邮件归到下面四类之一：
 
 - meetup：可以去参加的公开活动，比如技术聚会、讲座、workshop、hackathon，线上活动也算
