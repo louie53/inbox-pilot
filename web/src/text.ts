@@ -1,0 +1,172 @@
+// Every fixed word on the page, in Chinese and English.
+// Words that come from an email are shown as they are, never translated.
+
+type When = "thisWeek" | "nextWeek" | "both";
+
+const ZH_NUMBERS = "零一两三四五六七八九十"; // ZH_NUMBERS[3] is 三
+
+const zh = {
+  comma: "，",
+  switchLang: "Switch to English",
+
+  // Header
+  check: "检查新邮件",
+  checking: "正在检查…",
+  checkFailed: "没检查成，再试一次",
+  lastCheck: (time: string, count: number) => `上次 ${time}，看了 ${count} 封`,
+
+  // Morning brief
+  greetings: {
+    morning: "早上好，",
+    afternoon: "下午好，",
+    evening: "晚上好，",
+  },
+  today: (date: string, weekday: string) => `${date}，${weekday}`,
+  things: (when: When, count: number) => {
+    const weeks = { thisWeek: "这周", nextWeek: "下周", both: "这两周" };
+    return `${weeks[when]}有${ZH_NUMBERS[count] ?? ` ${count} `}件事`;
+  },
+  nothing: "这两周没有要留意的事",
+  daysLeft: (count: number) => (count === 0 ? "今天截止" : `还剩 ${count} 天`),
+  headsUp: "提前留意：",
+  signUpBy: (date: string) => `${date}前要报名`,
+  loading: "正在看邮件…",
+  homeFailed: "早报没拿到，可能是后端没开",
+  retry: "再试一次",
+
+  // Chat
+  newChat: "新对话",
+  show: "展开",
+  hide: "收起",
+  askAnything: "问邮件相关的问题",
+  askAbout: "想问这封邮件什么？",
+  notOnly: (title: string) => `不只问${title}`,
+  send: "发送",
+  examples: [
+    "Rust 聚会讲什么？",
+    "哪些活动要提前报名？",
+    "最近有什么会自动扣钱？",
+  ],
+  askFailed: "没问成，可能是后端没开。",
+  sources: (count: number) => `原邮件 ${count} 封`,
+
+  // Calendar
+  calendar: "接下来一个月",
+  later: "再往后",
+  nothingLater: "暂时没有",
+  dayAndWeekday: (date: string, weekday: string) => `${date}${weekday}`,
+  signUpEnds: (title: string) => `${title}报名截止`,
+
+  // Email card
+  kinds: { meetup: "活动", deal: "优惠", subscription: "续费", other: "其他" },
+  from: (sender: string, date: string) => `${sender}，${date}发来`,
+  keyFacts: "关键信息",
+  keyFactsHint: "AI 提取，点一下看原文",
+  // Which facts each kind of email shows, in this order
+  facts: {
+    meetup: { key_date: "时间", location: "地点", signup_deadline: "报名" },
+    deal: { key_date: "截止", amount: "优惠" },
+    subscription: { key_date: "续费", amount: "金额" },
+    other: {},
+  },
+  by: (date: string) => `${date}前`,
+  notGiven: "邮件里没写",
+  noDeadline: "没写截止日期",
+  askThis: "问问这封邮件",
+  openInGmail: "在 Gmail 里打开",
+  close: "关上邮件",
+  emailFailed: "这封邮件没打开",
+  emailFailedHint: "可能是后端没开。关上再点一次试试。",
+};
+
+// Same type as zh, so a missing line breaks the build
+const en: typeof zh = {
+  comma: ", ",
+  switchLang: "切换到中文",
+
+  check: "Check mail",
+  checking: "Checking…",
+  checkFailed: "Check failed, try again",
+  lastCheck: (time, count) => `Checked ${time}, ${count} emails`,
+
+  greetings: {
+    morning: "Good morning, ",
+    afternoon: "Good afternoon, ",
+    evening: "Good evening, ",
+  },
+  today: (date, weekday) => `${weekday} ${date}`,
+  things: (when, count) => {
+    const weeks = {
+      thisWeek: "this week",
+      nextWeek: "next week",
+      both: "coming up",
+    };
+    return `${count} ${count === 1 ? "thing" : "things"} ${weeks[when]}`;
+  },
+  nothing: "nothing coming up",
+  daysLeft: (count) =>
+    count === 0
+      ? "ends today"
+      : `${count} ${count === 1 ? "day" : "days"} left`,
+  headsUp: "Heads up: ",
+  signUpBy: (date) => `sign up by ${date}`,
+  loading: "Reading your email…",
+  homeFailed: "No brief yet. Is the backend running?",
+  retry: "Try again",
+
+  newChat: "New chat",
+  show: "Show",
+  hide: "Hide",
+  askAnything: "Ask about your email",
+  askAbout: "Ask about this email",
+  notOnly: (title) => `Not only about ${title}`,
+  send: "Send",
+  examples: [
+    "What is the Rust meetup about?",
+    "Which events need sign-up?",
+    "What will I pay for soon?",
+  ],
+  askFailed: "No answer. Is the backend running?",
+  sources: (count) => `${count} emails`,
+
+  calendar: "The month ahead",
+  later: "Later",
+  nothingLater: "Nothing yet",
+  dayAndWeekday: (date, weekday) => `${weekday} ${date}`,
+  signUpEnds: (title) => `sign-up ends for ${title}`,
+
+  kinds: {
+    meetup: "Event",
+    deal: "Deal",
+    subscription: "Renewal",
+    other: "Other",
+  },
+  from: (sender, date) => `${sender}, ${date}`,
+  keyFacts: "Key facts",
+  keyFactsHint: "Found by AI, click to see where",
+  facts: {
+    meetup: { key_date: "When", location: "Where", signup_deadline: "Sign up" },
+    deal: { key_date: "Ends", amount: "Offer" },
+    subscription: { key_date: "Renewal", amount: "Price" },
+    other: {},
+  },
+  by: (date) => `By ${date}`,
+  notGiven: "Not in the email",
+  noDeadline: "No deadline given",
+  askThis: "Ask about this email",
+  openInGmail: "Open in Gmail",
+  close: "Close email",
+  emailFailed: "Could not open this email",
+  emailFailedHint: "Is the backend running? Close this and try again.",
+};
+
+export const text = { zh, en };
+
+export type Lang = keyof typeof text;
+
+// The button's last choice, or else the browser's language
+export function firstLang(): Lang {
+  const saved = localStorage.getItem("lang");
+  if (saved === "zh" || saved === "en") return saved;
+  return navigator.language.startsWith("zh") ? "zh" : "en";
+}

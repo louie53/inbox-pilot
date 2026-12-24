@@ -10,3 +10,5 @@ credentials.json
 token.json
 # 分类评测用的真实邮件和标注，只留在本机
 data/eval_*.json
+node_modules/
+dist/
