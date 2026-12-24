@@ -20,4 +20,5 @@ TypeScript 版在 louie53/Mail-Agent（已定格为作品，只修 bug）；这�
 ## 约定
 - API key 只放 `.env`（已在 `.gitignore`），不要写进代码、测试或日志。
 - 只有 `src/inbox_pilot/llm.py`（之后建）接触模型 SDK，换模型只改它。
+- 新功能先开分支（如 `feat/xxx`）再提 PR，CI 全绿才合进 `main`；推送、开 PR、合并之前先问我。
 - 收尾：每做完一段，在 `PROGRESS.md` 末尾追加一行（日期 — 做了什么 — 下一步或遗留问题），然后提醒我 commit 并 push。
