@@ -108,3 +108,39 @@ def test_label_turns_a_bad_key_date_into_none(bad_date):
 def test_label_accepts_an_explicit_none_key_date():
     # 模型常常会明确回一个 null，不能因此崩掉
     assert EmailLabel(category="other", key_date=None).key_date is None
+
+
+def test_label_signup_deadline_is_optional():
+    # 大多数活动不写报名截止：不给也不报错，默认就是 None
+    assert EmailLabel(category="meetup", key_date="2027-01-14").signup_deadline is None
+
+
+def test_label_keeps_the_signup_deadline_apart_from_the_event_date():
+    # 活动在 1 月 14 日，报名 1 月 10 日截止：两个日期各放各的，不能混
+    label = EmailLabel(category="meetup", key_date="2027-01-14", signup_deadline="2027-01-10")
+
+    assert label.signup_deadline == "2027-01-10"
+    assert label.key_date == "2027-01-14"
+
+
+@pytest.mark.parametrize("bad_date", ["1 月 10 日前", "10 Jan 2027", "2027-02-30"])
+def test_label_turns_a_bad_signup_deadline_into_none(bad_date):
+    # 和 key_date 一个规矩：日期不能用就当没有，别的信息照留
+    label = EmailLabel(category="meetup", key_date="2027-01-14", signup_deadline=bad_date)
+
+    assert label.signup_deadline is None
+    assert label.key_date == "2027-01-14"
+
+
+def test_label_accepts_an_explicit_none_signup_deadline():
+    # 模型常常会明确回一个 null，不能因此崩掉
+    assert EmailLabel(category="meetup", signup_deadline=None).signup_deadline is None
+
+
+def test_classify_email_explains_the_signup_deadline_to_the_model():
+    # 字段加了还不够，提示词里也要告诉模型这一项填什么
+    llm = FakeLLM(EmailLabel(category="meetup"))
+
+    classify_email(EMAIL, llm)
+
+    assert "signup_deadline" in llm.sent
