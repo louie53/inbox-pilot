@@ -1,3 +1,4 @@
+import base64
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -114,3 +115,21 @@ def test_missing_id_or_internal_date_raises():
         to_email({"internalDate": ms(2026, 12, 14, 19, 0, 0)}, tz=NZ)
     with pytest.raises(ValueError):
         to_email({"id": "m9"}, tz=NZ)
+
+
+def test_body_is_the_whole_mail_when_gmail_gives_it():
+    html = "<p>Rust Auckland invites you to a new event</p><p>Thu, Jan 8, 2027 · 6:00 PM</p>"
+    message = {
+        "id": "m10",
+        "internalDate": ms(2026, 12, 14, 19, 0, 0),
+        "snippet": "Rust Auckland invites you to a new event",
+        "payload": {
+            "mimeType": "text/html",
+            "filename": "",
+            "headers": [{"name": "Subject", "value": "Just scheduled"}],
+            "body": {"data": base64.urlsafe_b64encode(html.encode("utf-8")).decode("ascii")},
+        },
+    }
+
+    # 活动日期只在正文里，摘要里没有
+    assert "Jan 8, 2027" in to_email(message, tz=NZ)["body"]

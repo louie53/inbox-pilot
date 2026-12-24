@@ -14,6 +14,7 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY
 | 跑测试 | `uv run pytest` |
 | 聊天（假邮件） | `uv run python -m inbox_pilot` |
 | 聊天（真 Gmail，只读） | `EMAIL_SOURCE=gmail uv run python -m inbox_pilot` |
+| 看接下来的活动（真 Gmail，只读） | `uv run python -m inbox_pilot.remind` |
 | 跑分类评测 | `uv run python -m inbox_pilot.evaluate` |
 
 真 Gmail 要先把 Google OAuth 的 `credentials.json` 放到项目根目录，第一次运行会弹浏览器授权。

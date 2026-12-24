@@ -46,3 +46,14 @@ def classify_email(email, llm):
 
     state = {"messages": [system, HumanMessage(text)]}
     return llm.with_structured_output(EmailLabel).invoke(state["messages"])
+
+
+def classify_all(emails, llm):
+    labels = {}
+    for email in emails:
+        try:
+            label = classify_email(email, llm)
+            labels[email["id"]] = label
+        except Exception as error:
+            print(email["id"], error)
+    return labels
