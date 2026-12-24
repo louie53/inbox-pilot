@@ -1,0 +1,7 @@
+{
+  "id": "m_601",
+  "from": "billing@cloudbox.example",
+  "date": "2026-12-01T00:10:00",
+  "subject": "Cloudbox invoice INV-2291 for December",
+  "body": "Your Cloudbox invoice INV-2291 is ready. Plan: 200 GB storage, $4.99 per month. The amount will be charged to your card on December 3."
+}

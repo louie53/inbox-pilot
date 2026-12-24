@@ -1,0 +1,7 @@
+{
+  "id": "e15",
+  "from": "newsletter@techweekly.example",
+  "date": "2026-12-05T08:00:00",
+  "subject": "Tech Weekly #48: AI agents everywhere",
+  "body": "This week's top stories: new agent frameworks, a look at tool calling, and more."
+}

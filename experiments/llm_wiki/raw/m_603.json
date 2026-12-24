@@ -1,0 +1,7 @@
+{
+  "id": "m_603",
+  "from": "noreply@streamflix.example",
+  "date": "2026-12-20T09:15:00",
+  "subject": "Your Streamflix subscription has been cancelled",
+  "body": "Your monthly plan has been cancelled. You will not be charged on January 3. You can keep watching until then."
+}
