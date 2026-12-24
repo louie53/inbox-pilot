@@ -1,3 +1,6 @@
+import threading
+import time
+
 from inbox_pilot.classify import EmailLabel, classify_all
 
 RUST = EmailLabel(category="meetup", key_date="2026-12-28", location="GridAKL")
@@ -48,3 +51,47 @@ def test_classify_all_says_which_email_failed(capsys):
     printed = capsys.readouterr().out
     assert "a1b2" in printed
     assert "模型没按格式回答" in printed
+
+
+class WaitForOthersLLM(InboxLLM):
+    """假模型：要有 3 封同时在问才肯回答。一封一封问的话，第 1 封等不到别人，2 秒后就报错"""
+
+    def __init__(self):
+        self.three_at_once = threading.Barrier(3)
+
+    def invoke(self, messages):
+        self.three_at_once.wait(timeout=2)
+        return super().invoke(messages)
+
+
+def test_classify_all_asks_about_several_emails_at_the_same_time():
+    emails = [make_email("a", "Rust Auckland"), make_email("b", "50% off everything"), make_email("c", "Rust night")]
+
+    assert classify_all(emails, WaitForOthersLLM()) == {"a": RUST, "b": SALE, "c": RUST}
+
+
+class CountingLLM(InboxLLM):
+    """假模型：记下最多有几封同时在问"""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.now = 0
+        self.most = 0
+
+    def invoke(self, messages):
+        with self.lock:
+            self.now += 1
+            self.most = max(self.most, self.now)
+        time.sleep(0.01)
+        with self.lock:
+            self.now -= 1
+        return super().invoke(messages)
+
+
+def test_classify_all_does_not_ask_about_too_many_at_once():
+    # 40 封一起问，模型那边会嫌太多、报 429，所以最多 10 封
+    emails = [make_email(str(i), "50% off everything") for i in range(40)]
+    llm = CountingLLM()
+
+    assert len(classify_all(emails, llm)) == 40
+    assert llm.most <= 10

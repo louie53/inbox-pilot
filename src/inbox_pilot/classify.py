@@ -3,6 +3,7 @@ from typing import Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, field_validator
+from concurrent.futures import ThreadPoolExecutor
 
 SYSTEM = """你是邮件分类助手。把用户给的一封邮件归到下面四类之一：
 
@@ -52,10 +53,14 @@ def classify_email(email, llm):
 
 def classify_all(emails, llm):
     labels = {}
-    for email in emails:
+
+    def classify_one(email):
         try:
             label = classify_email(email, llm)
             labels[email["id"]] = label
         except Exception as error:
             print(email["id"], error)
+
+    with ThreadPoolExecutor(8) as pool:  # 最多 8 封同时问
+        pool.map(classify_one, emails)
     return labels

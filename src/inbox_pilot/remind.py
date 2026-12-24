@@ -28,7 +28,7 @@ if __name__ == "__main__":
     llm = get_llm()
     today = date.today().isoformat()
     emails = fetch_recent_emails(service, 40, q=MEETUP_QUERY)
-    print("搜到", len(emails), "封，正在一封封分类，要等几分钟")
+    print("搜到", len(emails), "封，正在分类，8 封一起问，大概半分钟")
     labels = classify_all(emails, llm)
     meet_ups = upcoming_meetups(emails, labels=labels, today=today)
     for m in meet_ups:
