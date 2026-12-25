@@ -1,151 +1,84 @@
-/* ---------- Colors: one set for day, one for night. The rules below only use the names ---------- */
+/* ---------- Colors: light-dark(day, night). The rules below only use the names ---------- */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light dark; /* the computer or phone decides */
 
-  /* The page, and the warm light in the top left corner */
-  --base: #fffdf9;
-  --glow:
-    radial-gradient(
-      1140px 800px at 30% -15%,
-      rgba(255, 196, 82, 0.66) 0%,
-      rgba(255, 196, 82, 0.528) 20%,
-      rgba(255, 196, 82, 0.343) 40%,
-      rgba(255, 196, 82, 0.165) 60%,
-      rgba(255, 196, 82, 0.046) 80%,
-      rgba(255, 196, 82, 0) 100%
-    ),
-    radial-gradient(
-      680px 600px at -4% 6%,
-      rgba(255, 164, 108, 0.26) 0%,
-      rgba(255, 164, 108, 0.208) 20%,
-      rgba(255, 164, 108, 0.135) 40%,
-      rgba(255, 164, 108, 0.065) 60%,
-      rgba(255, 164, 108, 0.018) 80%,
-      rgba(255, 164, 108, 0) 100%
-    );
+  /* The page, and the warm light at the top of it */
+  --base: light-dark(#f9f8f5, #16110d);
+  --glow: radial-gradient(
+    90% 440px at 50% -40px,
+    light-dark(rgba(255, 190, 130, 0.36), rgba(255, 146, 70, 0.27)) 0%,
+    light-dark(rgba(255, 190, 130, 0.25), rgba(255, 146, 70, 0.18)) 30%,
+    light-dark(rgba(255, 190, 130, 0.09), rgba(255, 146, 70, 0.065)) 65%,
+    light-dark(rgba(255, 190, 130, 0), rgba(255, 146, 70, 0)) 100%
+  );
 
   /* Words, from dark to light */
-  --ink: #1f1d19;
-  --hint: #5f5749;
-  --soft: #665e50;
-  --faint: #766e60;
-  --paper: #ffffff; /* on top of --ink: today in the calendar */
+  --ink: light-dark(#1f1b17, #f6f1ea);
+  --hint: light-dark(#5b544b, #cec5ba);
+  --soft: light-dark(#6d655b, #b9b0a4);
+  --faint: light-dark(#777067, #a0978b);
+  /* On top of --ink: today in the calendar */
+  --paper: light-dark(#ffffff, #221d19);
 
   /* Orange: buttons, and words you can click */
-  --accent: #c2552d;
+  --accent: #c65220;
   --on-accent: #ffffff;
-  --logo: linear-gradient(180deg, #ec9067, #c2552d);
-  --link: #a64420;
-  --link-on-mark: #a03f1c;
+  --link: light-dark(#a0441a, #f4ab85);
 
   /* Backgrounds */
-  --panel: rgba(255, 255, 255, 0.78);
-  --bar: rgba(255, 255, 255, 0.74);
-  --ahead: rgba(214, 96, 46, 0.115);
-  --field: #ffffff;
-  --example: rgba(255, 255, 255, 0.55);
-  --example-hover: rgba(176, 120, 30, 0.1);
-  --bubble: #ffdf9f;
-  --fill: rgba(190, 122, 20, 0.115);
-  --sheet: #fffefb;
-  --line: rgba(110, 76, 20, 0.14);
+  --card: light-dark(#ffffff, #221d19);
+  --field: light-dark(#ffffff, #28221d);
+  --bar: light-dark(#fffefc, #1b1611);
+  --pill: light-dark(rgba(125, 82, 32, 0.09), rgba(255, 236, 212, 0.11));
+  --ahead: light-dark(#fbf0e6, #2f231b);
+  --ahead-line: light-dark(#f3e0cf, #46331f);
+  --bubble: light-dark(#f7e5d5, #4a3222);
+  --line: light-dark(rgba(70, 45, 15, 0.09), rgba(255, 238, 215, 0.1));
 
-  /* --lit: pointed at or picked. --mark: marked words in an email */
-  --lit: rgba(240, 170, 60, 0.24);
-  --mark: rgba(255, 204, 84, 0.5);
-  --mark-row: rgba(255, 204, 84, 0.5);
+  /* --lit: pointed at, or picked. --lit-line: around the picked day.
+     --mark: the marked words in an email. --mark-row: the fact they belong to */
+  --lit: light-dark(rgba(240, 142, 66, 0.19), rgba(255, 168, 96, 0.19));
+  --lit-line: light-dark(#d2703b, #e39a68);
+  --mark: light-dark(rgba(255, 204, 84, 0.5), rgba(255, 200, 96, 0.3));
+  --mark-row: light-dark(rgba(255, 196, 84, 0.3), rgba(255, 200, 96, 0.13));
 
-  --panel-shadow:
-    0 0 0 1px rgba(120, 80, 20, 0.07), 0 24px 60px rgba(120, 80, 20, 0.1);
-  --bar-shadow:
-    0 0 0 1px rgba(120, 80, 20, 0.07), 0 8px 22px rgba(120, 80, 20, 0.07);
-  --field-shadow:
-    0 0 0 1px rgba(120, 80, 20, 0.08), 0 14px 40px rgba(120, 80, 20, 0.12);
+  --card-shadow:
+    0 0 0 1px light-dark(rgba(80, 50, 15, 0.05), rgba(255, 238, 215, 0.07)),
+    0 10px 30px light-dark(rgba(96, 62, 22, 0.065), rgba(0, 0, 0, 0.22));
   --sheet-shadow:
-    0 0 0 1px rgba(120, 80, 20, 0.08), 0 30px 80px rgba(96, 58, 10, 0.3);
+    0 0 0 1px light-dark(rgba(80, 50, 15, 0.06), rgba(255, 238, 215, 0.1)),
+    0 24px 70px light-dark(rgba(72, 44, 12, 0.24), rgba(0, 0, 0, 0.6));
 
-  /* One color for each kind of email: tile is behind the icon, dot is in the calendar */
-  --meetup-tile: linear-gradient(180deg, #6f9dcd, #3f6fa3);
-  --meetup-dot: #4a7fb8;
-  --deal-tile: linear-gradient(180deg, #8aa365, #5c7440);
-  --deal-dot: #6b8743;
-  --subscription-tile: linear-gradient(180deg, #d17996, #ab4a6b);
-  --subscription-dot: #bd5a7b;
-  --other-tile: linear-gradient(180deg, #a79d8b, #776e5e);
-  --other-dot: #8a806e;
+  /* One color for each kind of email: kind is the icon and its name, tile is behind it, dot is in the calendar */
+  --meetup-kind: light-dark(#2d69ae, #93bef0);
+  --meetup-tile: light-dark(#e9f1fb, #202d42);
+  --meetup-dot: light-dark(#4b88d6, #73a9ec);
+  --deal-kind: light-dark(#2b7548, #93d1a9);
+  --deal-tile: light-dark(#e7f4eb, #1f3428);
+  --deal-dot: light-dark(#3da269, #62bf87);
+  --subscription-kind: light-dark(#ad4069, #f0a5c2);
+  --subscription-tile: light-dark(#fbeaf1, #3d2431);
+  --subscription-dot: light-dark(#d15c8a, #e680a9);
+  --other-kind: light-dark(#6b6356, #c8bfb0);
+  --other-tile: light-dark(#f1ede5, #342f28);
+  --other-dot: light-dark(#8f8675, #aba191);
+
+  /* Fades out at the top and the bottom, to show that there is more */
+  --fade: linear-gradient(
+    transparent,
+    #000 10px,
+    #000 calc(100% - 18px),
+    transparent
+  );
 }
 
-/* The computer or phone is in dark mode */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --base: #151412;
-    --glow:
-      radial-gradient(
-        1140px 800px at 30% -15%,
-        rgba(218, 124, 52, 0.42) 0%,
-        rgba(218, 124, 52, 0.336) 20%,
-        rgba(218, 124, 52, 0.218) 40%,
-        rgba(218, 124, 52, 0.105) 60%,
-        rgba(218, 124, 52, 0.029) 80%,
-        rgba(218, 124, 52, 0) 100%
-      ),
-      radial-gradient(
-        680px 600px at -4% 6%,
-        rgba(206, 84, 52, 0.18) 0%,
-        rgba(206, 84, 52, 0.144) 20%,
-        rgba(206, 84, 52, 0.094) 40%,
-        rgba(206, 84, 52, 0.045) 60%,
-        rgba(206, 84, 52, 0.013) 80%,
-        rgba(206, 84, 52, 0) 100%
-      );
-
-    --ink: #f7f5ef;
-    --hint: #cdc6b8;
-    --soft: #b8b2a6;
-    --faint: #a49e92;
-    --paper: #1f1e1c;
-
-    --link: #f3a884;
-    --link-on-mark: #ffcbb1;
-
-    --panel: rgba(255, 244, 226, 0.075);
-    --bar: rgba(255, 244, 226, 0.085);
-    --ahead: rgba(243, 150, 108, 0.17);
-    --field: #2b2926;
-    --example: rgba(255, 244, 226, 0.05);
-    --example-hover: rgba(255, 244, 226, 0.08);
-    --bubble: #62411f;
-    --fill: rgba(255, 244, 226, 0.09);
-    --sheet: #2d2a26;
-    --line: rgba(255, 244, 226, 0.13);
-
-    --lit: rgba(255, 214, 150, 0.16);
-    --mark: rgba(255, 200, 96, 0.3);
-    --mark-row: rgba(255, 200, 96, 0.15);
-
-    --panel-shadow:
-      0 0 0 1px rgba(255, 244, 226, 0.08), 0 24px 60px rgba(0, 0, 0, 0.3);
-    --bar-shadow: 0 0 0 1px rgba(255, 244, 226, 0.07);
-    --field-shadow:
-      0 0 0 1px rgba(255, 244, 226, 0.1), 0 14px 40px rgba(0, 0, 0, 0.34);
-    --sheet-shadow:
-      0 0 0 1px rgba(255, 244, 226, 0.13), 0 30px 80px rgba(0, 0, 0, 0.62);
-
-    --meetup-tile: linear-gradient(180deg, #7ea9d6, #4a7db5);
-    --meetup-dot: #83b0df;
-    --deal-tile: linear-gradient(180deg, #9ab274, #6a8449);
-    --deal-dot: #a8c080;
-    --subscription-tile: linear-gradient(180deg, #dc8ba5, #b9587c);
-    --subscription-dot: #e396af;
-    --other-tile: linear-gradient(180deg, #a1998a, #756d5f);
-    --other-dot: #b3aa99;
-  }
-
-  /* A lit bar is lighter, so its small words have to be lighter too */
-  .bar.lit {
-    --hint: #e0dacd;
-  }
+/* The button at the top was pressed, so now that decides (see look.ts) */
+:root[data-look="light"] {
+  color-scheme: light;
+}
+:root[data-look="dark"] {
+  color-scheme: dark;
 }
 
 /* ---------- Everywhere ---------- */
@@ -155,17 +88,19 @@
 }
 
 html {
-  background: var(--base);
+  -webkit-text-size-adjust: 100%; /* or an iPhone makes some words bigger when you turn it on its side */
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
+  background: var(--glow), var(--base);
   color: var(--ink);
   overflow-wrap: anywhere; /* emails are full of long links */
   font:
     16px/1.5 -apple-system,
     BlinkMacSystemFont,
-    "SF Pro Display",
+    "SF Pro Text",
     "PingFang SC",
     "Microsoft YaHei",
     "Noto Sans SC",
@@ -197,6 +132,10 @@ b {
 
 svg {
   flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 button,
@@ -229,99 +168,170 @@ button:focus-visible {
   white-space: nowrap;
 }
 
+.two-lines {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-wrap: pretty;
+}
+
 .scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
 }
 
-/* The small colored square with an icon. Its size is set by the place it is in */
+/* Most buttons. Each place only sets the size, and what is different there */
+.pill {
+  --size: 38px;
+  flex: none;
+  position: relative;
+  height: var(--size);
+  padding: 0 15px;
+  border-radius: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: var(--pill);
+  color: var(--hint);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+/* Only an icon */
+.pill.round {
+  width: var(--size);
+  padding: 0;
+}
+
+/* The buttons not to miss: check for new mail, send */
+.pill.strong {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+/* A button that is only words: Show, Today */
+.text-button {
+  flex: none;
+  position: relative;
+  height: 36px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--link);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* A finger can also hit the space around these */
+.pill::after,
+.text-button::after {
+  content: "";
+  position: absolute;
+  inset: -6px -3px;
+}
+
+/* The arrow points up while something is open */
+[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* The small square that shows what kind of email it is */
 .tile {
   flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 30%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--tile);
-  color: #ffffff;
+  color: var(--kind);
+}
+
+.tile svg {
+  width: 54%;
+  height: 54%;
+}
+
+.dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--dot);
 }
 
 [data-category="meetup"] {
+  --kind: var(--meetup-kind);
   --tile: var(--meetup-tile);
   --dot: var(--meetup-dot);
 }
 [data-category="deal"] {
+  --kind: var(--deal-kind);
   --tile: var(--deal-tile);
   --dot: var(--deal-dot);
 }
 [data-category="subscription"] {
+  --kind: var(--subscription-kind);
   --tile: var(--subscription-tile);
   --dot: var(--subscription-dot);
 }
 [data-category="other"] {
+  --kind: var(--other-kind);
   --tile: var(--other-tile);
   --dot: var(--other-dot);
 }
 
-/* A button that is only words: New chat, Show, Try again */
-.text-button {
-  flex: none;
-  min-height: 44px;
-  color: var(--link);
-  font-weight: 500;
-}
-
-.text-button:hover {
-  text-decoration: underline;
-}
-
 /* ---------- The page: chat on the left, calendar on the right ---------- */
 
+/* The page itself never scrolls, only the parts in it */
 .page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
-  grid-template-rows: auto minmax(0, 1fr);
+  max-width: 1280px;
   height: 100vh;
   min-height: 600px;
-  background: var(--glow), var(--base);
+  margin: 0 auto;
+  padding: 0 40px 28px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 384px;
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: 48px;
 }
 
-/* The top row goes over both sides, so the check button sits on the panel */
 .top {
-  grid-area: 1 / 1 / 2 / 3;
-  position: relative;
-  z-index: 1;
+  grid-column: 1 / -1; /* over both */
+  padding: 24px 0 18px;
   display: flex;
   align-items: center;
-  gap: 24px;
-  padding: 36px 40px 0 56px;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 18px;
-  font-weight: 600;
+  gap: 10px;
 }
 
 .logo-mark {
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--logo);
-  color: #ffffff;
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
-/* 中 / EN, in line with the right edge of the chat */
+.logo-name {
+  margin-left: 2px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* 中 / EN, and everything after it on the right */
 .lang {
-  flex: none;
-  min-height: 44px;
-  margin: 0 48px 0 auto;
-  color: var(--soft);
-  font-size: 14px;
+  margin-left: auto;
+  gap: 4px;
 }
 
 .lang .on {
@@ -329,34 +339,12 @@ button:focus-visible {
   font-weight: 600;
 }
 
-.lang:hover {
-  color: var(--link);
-}
-
-.check {
-  width: 356px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.check-status {
-  color: var(--soft);
-  font-size: 14px;
-}
-
+/* Gives way when there is no room, so only its words get shorter */
 .check-button {
-  flex: none;
-  min-height: 44px;
+  flex: 0 1 auto;
+  min-width: 0;
   padding: 0 19px 0 15px;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .check-button[aria-busy="true"] {
@@ -367,144 +355,105 @@ button:focus-visible {
   animation: spin 1s linear infinite;
 }
 
-.check-button:hover,
-.send:hover,
-.chip:hover,
-.about:hover,
-.card-ask:hover,
-.card-close:hover {
-  filter: brightness(1.07);
-}
-
 /* ---------- Morning brief ---------- */
 
 .main {
-  grid-area: 2 / 1 / 3 / 2;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 48px 32px 56px;
 }
 
-/* Before the chat starts, empty space above and below keeps the brief a bit above the middle */
-.main::before,
-.main::after {
-  content: "";
-  flex: 1 1 0;
-}
-
-.main::after {
-  flex-grow: 1.7;
-}
-
+/* 24px wider on both sides, or the edge would cut off the shadows */
 .brief {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-height: 0;
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto;
-  padding-top: 16px;
-  display: flex;
-  flex-direction: column;
+  overflow-y: auto;
+  margin: 0 -24px;
+  padding: 10px 24px 24px;
+  mask-image: var(--fade);
 }
 
-.today {
-  flex: none;
-  margin-bottom: 6px;
-  color: var(--soft);
-  font-weight: 500;
-}
-
-.brief-head {
-  flex: none;
+.brief-meta {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 22px;
 }
 
-.brief-head h1 {
-  font-size: clamp(28px, 2.66vw, 34px);
-  line-height: 1.4;
-  letter-spacing: -0.005em;
+/* A dot between the date and the last check */
+.last-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
-/* "nothing coming up" and "sign up by 10 Jan" may also start a line */
-.brief-head h1::first-letter,
+.last-check::before {
+  content: "";
+  flex: none;
+  width: 3px;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.brief h1 {
+  margin: 4px 0 18px;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+/* "nothing coming up", "next week" and "sign up by 10 Jan" may also start a line */
+.brief h1::first-letter,
+.later h3::first-letter,
 .row-signup::first-letter {
   text-transform: uppercase;
 }
 
-/* Small icons in place of the bars while the brief is folded */
-.minis {
-  flex: 1 1 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  height: 24px;
-  overflow: hidden;
-}
-
-.minis .tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-}
-
-.minis svg {
-  width: 15px;
-  height: 15px;
-}
-
-.fold {
-  margin-left: 6px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-/* The arrow points up while something is open */
-[aria-expanded="true"] svg:last-child {
-  transform: rotate(180deg);
-}
-
-/* 20px wider on both sides, or the scroll area would cut off the shadows */
+/* One card for this week and next week, with thin lines between the things */
 .bars {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  margin: 12px -20px 0;
-  padding: 4px 20px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
 }
 
 .bars li {
-  flex: none;
+  position: relative;
+}
+
+.bars li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 18px;
+  right: 18px;
+  height: 1px;
+  background: var(--line);
 }
 
 .bar {
   width: 100%;
-  min-height: 66px;
-  padding: 8px 20px 8px 14px;
-  border-radius: 20px;
+  min-height: 74px;
+  padding: 12px 22px 12px 18px;
+  scroll-margin: 40px 0;
   display: flex;
   align-items: center;
-  gap: 14px;
-  background: var(--bar);
-  box-shadow: var(--bar-shadow);
+  gap: 16px;
+}
+
+/* The card cuts off what is outside it, so this goes inside */
+.bar:focus-visible {
+  border-radius: 20px;
+  outline-offset: -3px;
 }
 
 .bar .tile {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-}
-
-.bar .tile svg {
-  width: 22px;
-  height: 22px;
+  --size: 42px;
 }
 
 .bar-words {
@@ -512,14 +461,12 @@ button:focus-visible {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  column-gap: 12px;
 }
 
 .bar-title {
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .bar-note {
@@ -533,11 +480,10 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  column-gap: 8px;
 }
 
 .bar-weekday {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
 }
@@ -548,44 +494,102 @@ button:focus-visible {
   line-height: 1.5;
 }
 
-/* More than four things: lower bars, so that six still fit */
-.bars.many {
-  gap: 8px;
-}
-
+/* More than four things: less high, so that six still fit */
 .many .bar {
-  min-height: 58px;
-  padding-top: 5px;
-  padding-bottom: 5px;
+  min-height: 60px;
+  padding-top: 7px;
+  padding-bottom: 7px;
 }
 
+/* The sign-ups that end soon */
 .ahead {
   width: 100%;
-  min-height: 48px;
-  padding: 6px 20px 6px 14px;
-  border-radius: 20px;
+  min-height: 52px;
+  margin-top: 14px;
+  padding: 13px 20px;
+  border: 1px solid var(--ahead-line);
+  border-radius: 18px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   background: var(--ahead);
   color: var(--link);
-  line-height: 1.45;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
-.ahead-icon {
-  flex: none;
-  width: 38px;
-  display: flex;
-  justify-content: center;
-}
-
-/* A layer of light on top of the normal background */
-.bar.lit {
-  background: linear-gradient(var(--lit), var(--lit)), var(--bar);
+/* Pointed at, or picked */
+.bar.lit,
+.row.lit {
+  background: var(--lit);
 }
 
 .ahead.lit {
   background: linear-gradient(var(--lit), var(--lit)), var(--ahead);
+}
+
+/* ---------- Once the chat has started, the brief is one line at the top ---------- */
+
+.chatting .brief {
+  flex: none;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  mask-image: none;
+}
+
+.brief-line {
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brief-line h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.brief-line .text-button {
+  padding-right: 2px;
+}
+
+/* Small icons in place of the card while it is folded. The ones that do not fit are cut off */
+.minis {
+  flex: 0 1 auto;
+  height: 28px;
+  margin-left: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.minis .tile {
+  --size: 28px;
+}
+
+.new-chat {
+  --size: 36px;
+  margin-left: auto;
+  padding: 0 14px 0 10px;
+  gap: 5px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Unfolded again: it scrolls by itself, and the chat stays below it */
+.chatting .things {
+  max-height: 42vh;
+  overflow-y: auto;
+  margin: 0 -24px;
+  padding: 16px 24px 20px;
+  mask-image: var(--fade);
 }
 
 /* ---------- Chat ---------- */
@@ -595,32 +599,23 @@ button:focus-visible {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  margin: 0 -8px;
-  padding: 0 8px;
   display: flex;
   flex-direction: column-reverse;
-  mask-image: linear-gradient(
-    transparent,
-    #000 18px,
-    #000 calc(100% - 24px),
-    transparent
-  );
+  mask-image: var(--fade);
 }
 
 .turns {
   flex: none;
-  width: 100%;
-  max-width: 920px;
-  margin: 0 auto auto;
-  padding-bottom: 28px;
+  margin-bottom: auto;
+  padding-bottom: 22px;
 }
 
 .question {
   width: fit-content;
   max-width: 78%;
-  margin: 26px 0 0 auto;
+  margin: 22px 0 0 auto;
   padding: 10px 18px;
-  border-radius: 22px 22px 7px 22px;
+  border-radius: 21px 21px 6px 21px;
   background: var(--bubble);
   font-size: 17px;
   line-height: 1.55;
@@ -643,17 +638,11 @@ button:focus-visible {
 }
 
 .chip {
+  --size: 36px;
   max-width: 100%;
-  min-height: 36px;
-  margin-top: 8px;
+  margin-top: 9px;
   padding: 0 14px 0 11px;
-  border-radius: 18px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--fill);
   color: var(--link);
-  font-size: 14px;
   font-weight: 500;
 }
 
@@ -670,7 +659,7 @@ button:focus-visible {
 .source {
   max-width: 100%;
   min-height: 40px;
-  padding: 0 14px 0 8px;
+  padding: 0 12px 0 6px;
   border-radius: 13px;
   display: inline-flex;
   align-items: center;
@@ -682,36 +671,38 @@ button:focus-visible {
   background: var(--lit);
 }
 
-.source:hover .source-subject {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .source .tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  --size: 26px;
 }
 
-.source .tile svg {
-  width: 15px;
-  height: 15px;
+/* The input, and the examples above it */
+.dock {
+  flex: none;
+}
+
+.examples {
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.example {
+  padding: 0 16px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15px;
 }
 
 .ask {
-  flex: none;
-  width: 100%;
-  max-width: 920px;
   min-height: 60px;
-  margin: 16px auto 0;
   padding: 8px 8px 8px 24px;
   border-radius: 30px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 4px 10px;
   background: var(--field);
-  box-shadow: var(--field-shadow);
-  scroll-margin-bottom: 16px;
+  box-shadow: var(--card-shadow);
 }
 
 .ask input {
@@ -733,15 +724,7 @@ button:focus-visible {
 }
 
 .send {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--accent);
-  color: var(--on-accent);
+  --size: 44px;
 }
 
 .send[aria-disabled="true"] {
@@ -751,16 +734,11 @@ button:focus-visible {
 
 /* The tag in the input when the question is about one email */
 .about {
+  --size: 44px;
   flex: 0 1 auto;
   min-width: 0;
   max-width: 46%;
-  min-height: 44px;
-  padding: 0 12px 0 16px;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: var(--fill);
+  padding: 0 12px 0 15px;
   color: var(--link);
   font-size: 15px;
   font-weight: 500;
@@ -770,112 +748,92 @@ button:focus-visible {
   padding-left: 8px;
 }
 
-.examples {
-  flex: none;
-  width: 100%;
-  max-width: 920px;
-  margin: 16px auto 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.example {
-  min-height: 44px;
-  padding: 0 17px;
-  border-radius: 22px;
-  background: var(--example);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 15px;
-}
-
-.example:hover {
-  background: var(--example-hover);
-}
-
-/* ---------- Once the chat has started, the brief is one line at the top ---------- */
-
-.chatting .main::before,
-.chatting .main::after {
-  display: none;
-}
-
-.chatting .brief {
-  flex: none;
-  padding: 22px 0 8px;
-  border-bottom: 1px solid var(--line);
-}
-
-.chatting .brief-head h1 {
-  font-size: 20px;
-}
-
-.chatting .ask {
-  margin-top: 6px;
-}
-
-/* Unfolded again: one line for each thing, at most 38% of the screen */
-.chatting .bars {
-  max-height: 38vh;
-  margin-top: 0;
-  gap: 6px;
-}
-
-.chatting .bar {
-  min-height: 54px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  border-radius: 17px;
-}
-
-.chatting .ahead {
-  border-radius: 17px;
-}
-
-.chatting :is(.bar-words, .bar-when) {
-  flex-direction: row;
-  align-items: baseline;
-}
-
-.chatting .bar-title {
-  font-size: 17px;
-}
-
-.chatting .bar-weekday {
-  font-size: 16px;
-}
-
 /* ---------- Right side: calendar, and what comes later ---------- */
 
 .side {
-  grid-area: 1 / 2 / 3 / 3;
+  --edge: 22px; /* from the edge of the card to what is in it */
   position: relative;
   min-width: 0;
   min-height: 0;
-  margin: 16px 16px 16px 0;
-  padding: 84px 24px 0;
-  border-radius: 28px;
-  display: flex;
-  flex-direction: column;
-  background: var(--panel);
-  box-shadow: var(--panel-shadow);
+  padding: 20px var(--edge) 0;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--card-shadow);
 }
 
 .side-body {
-  flex: 1 1 auto;
-  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .calendar {
-  padding-bottom: 12px;
+  flex: none;
+  padding-bottom: 6px;
   border-bottom: 1px solid var(--line);
 }
 
+.calendar-head {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* On a narrow screen the end of a long title gives way to the buttons */
 .calendar h2 {
-  margin-bottom: 8px;
-  font-size: 18px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 17px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arrow {
+  --size: 32px;
+}
+
+/* The past is not in the calendar */
+.arrow:disabled {
+  background: none;
+  color: var(--faint);
+  cursor: default;
+}
+
+/* What each color means, and how many there are in these five weeks. One row that scrolls sideways,
+   up to the edge of the card: a second row would push the days down */
+.tags {
+  margin: 6px calc(-1 * var(--edge));
+  padding: 6px var(--edge);
+  overflow-x: auto;
+  scrollbar-width: none;
+  display: flex;
+  gap: 8px;
+}
+
+.tag {
+  --size: 30px;
+  padding: 0 11px 0 9px;
+  gap: 6px;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+/* None in these five weeks. It still works, because it also picks what is under "Later" */
+.tag.empty {
+  background: none;
+  color: var(--faint);
+}
+
+.tag.empty .dot {
+  opacity: 0.5;
+}
+
+.tag[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .weekdays,
@@ -885,6 +843,7 @@ button:focus-visible {
 }
 
 .weekdays {
+  margin-bottom: 4px;
   color: var(--soft);
   font-size: 12px;
   line-height: 20px;
@@ -892,19 +851,19 @@ button:focus-visible {
 }
 
 .days {
-  grid-auto-rows: 40px;
+  grid-auto-rows: 45px;
   justify-items: center;
 }
 
-.day {
+.day,
+.day-number {
   width: 32px;
   height: 32px;
-  margin-top: 2px;
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--soft);
+  color: var(--hint);
   font-size: 15px;
 }
 
@@ -915,29 +874,29 @@ button:focus-visible {
 /* A day with something on it: bold, with dots below, and you can click it */
 .busy-day {
   width: 100%;
-  max-width: 40px;
-  height: 38px;
-  border-radius: 12px;
+  max-width: 44px;
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 24px;
-}
-
-.busy-day.lit {
-  background: var(--lit);
+  gap: 2px;
 }
 
 .day-number {
-  min-width: 26px;
-  border-radius: 12px;
-  text-align: center;
+  flex: none;
+  color: var(--ink);
+  font-weight: 600;
 }
 
-/* Today is in a dark circle */
+.busy-day.lit .day-number {
+  background: var(--lit);
+}
+
+/* This day was clicked, or something that happens on it */
+.busy-day[aria-pressed="true"] .day-number {
+  box-shadow: inset 0 0 0 2px var(--lit-line);
+}
+
 .day[aria-current="date"],
 .busy-day[aria-current="date"] .day-number {
   background: var(--ink);
@@ -950,13 +909,6 @@ button:focus-visible {
   gap: 3px;
 }
 
-.dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 4px;
-  background: var(--dot);
-}
-
 /* An empty ring is the last day to sign up */
 .dot.signup {
   background: none;
@@ -964,29 +916,30 @@ button:focus-visible {
 }
 
 /* Only three dots fit under a day */
-.dot:nth-child(n + 4) {
+.dots .dot:nth-child(n + 4) {
   display: none;
 }
 
-/* Fades out at the bottom, to show that there is more */
+/* 10px wider on both sides, so the words in it are in line with the calendar.
+   Fades out at the bottom, to show that there is more */
 .later {
-  flex: 1 1 auto;
+  flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  margin: 0 -12px;
-  padding-bottom: 24px;
-  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  margin: 0 -10px;
+  padding-bottom: 20px;
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
 }
 
 .later h3 {
-  margin: 14px 12px 2px;
+  margin: 14px 10px 4px;
   color: var(--soft);
   font-size: 14px;
   line-height: 22px;
 }
 
 .later-empty {
-  margin: 6px 12px;
+  margin: 6px 10px;
   color: var(--soft);
   font-size: 14px;
 }
@@ -994,28 +947,21 @@ button:focus-visible {
 .row {
   width: 100%;
   min-height: 60px;
-  margin-bottom: 2px;
-  padding: 8px 12px;
-  border-radius: 16px;
-  scroll-margin: 40px 0 36px;
+  padding: 8px 10px;
+  border-radius: 17px;
+  scroll-margin: 40px 0;
   display: flex;
   align-items: center;
   gap: 13px;
 }
 
-.row.lit {
-  background: var(--lit);
+/* The list cuts off what is outside it, so this goes inside */
+.row:focus-visible {
+  outline-offset: -3px;
 }
 
 .row .tile {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-}
-
-.row .tile svg {
-  width: 21px;
-  height: 21px;
+  --size: 38px;
 }
 
 .row-words {
@@ -1026,19 +972,14 @@ button:focus-visible {
   line-height: 1.45;
 }
 
-/* Two lines at most */
 .row-title {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.4;
 }
 
 .row-note {
-  color: var(--soft);
+  color: var(--hint);
 }
 
 .row-signup {
@@ -1048,93 +989,79 @@ button:focus-visible {
 
 /* ---------- The email card ---------- */
 
+/* On top of the calendar, and a bit wider */
 .card {
   position: absolute;
   z-index: 3;
-  top: 76px;
+  top: 0;
   left: -40px;
   right: 0;
-  max-height: calc(100% - 100px);
-  border-radius: 28px;
+  max-height: 100%;
+  border-radius: 26px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--sheet);
+  background: var(--card);
   box-shadow: var(--sheet-shadow);
   animation: pop 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-/* Darkens the page behind the card, only on phones */
-.veil {
-  display: none;
-}
-
 .card-head {
   flex: none;
-  padding: 14px 14px 0 24px;
+  padding: 14px 16px 13px 24px;
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
 .card-head .tile {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-}
-
-.card-head .tile svg {
-  width: 17px;
-  height: 17px;
+  --size: 30px;
 }
 
 .card-kind {
-  color: var(--soft);
+  color: var(--kind);
   font-size: 15px;
   font-weight: 600;
 }
 
 .card-close {
-  flex: none;
-  width: 44px;
-  height: 44px;
+  --size: 36px;
   margin-left: auto;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--fill);
 }
 
 .card-body {
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain; /* at the end of the email, do not start to scroll the page behind it */
-  padding: 8px 24px 20px;
+  overscroll-behavior: contain; /* at the end of the email, do not start to scroll what is behind it */
+  padding: 18px 24px 22px;
 }
 
 .card-body h2 {
-  font-size: 22px;
+  font-size: 21px;
+  font-weight: 700;
   line-height: 1.4;
+  letter-spacing: -0.005em;
   text-wrap: pretty;
 }
 
 .card-from {
-  margin-top: 3px;
+  margin-top: 4px;
   color: var(--soft);
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .facts {
-  margin-top: 16px;
-  padding: 13px 8px 9px;
+  margin-top: 15px;
+  padding: 12px 6px 7px;
+  border: 1px solid var(--ahead-line);
   border-radius: 18px;
-  background: var(--fill);
+  background: var(--ahead);
 }
 
 .facts-head {
-  padding: 0 10px 3px;
+  padding: 0 10px 4px;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -1146,44 +1073,39 @@ button:focus-visible {
 }
 
 .facts-head span {
-  color: var(--soft);
+  color: var(--link);
   font-size: 13px;
 }
 
 .fact {
   width: 100%;
-  min-height: 38px;
-  padding: 6px 10px;
+  padding: 7px 10px;
   border-radius: 12px;
   display: flex;
+  align-items: baseline;
   gap: 14px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.6;
 }
 
 .fact-label {
   flex: none;
-  min-width: 34px;
+  min-width: 32px;
   color: var(--soft);
 }
 
 /* When, Sign up and Renewal are not equally long */
 :lang(en) .fact-label {
-  min-width: 62px;
+  min-width: 60px;
 }
 
 .fact-value {
   min-width: 0;
-  color: var(--ink);
   font-weight: 600;
 }
 
 .fact.signup_deadline .fact-value {
   color: var(--link);
-}
-
-.fact:hover .fact-value {
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 /* The picked fact. Its words are marked in the email below */
@@ -1195,17 +1117,10 @@ button:focus-visible {
   color: var(--hint);
 }
 
-.fact.signup_deadline[aria-pressed="true"] .fact-value {
-  color: var(--link-on-mark);
-}
-
 /* Its words are not in the email, so it cannot be clicked */
 .fact:disabled {
+  color: var(--ink);
   cursor: default;
-}
-
-.fact:disabled .fact-value {
-  text-decoration: none;
 }
 
 .fact.missing .fact-value {
@@ -1214,7 +1129,8 @@ button:focus-visible {
 }
 
 .card-text {
-  margin-top: 18px;
+  margin-top: 17px;
+  color: var(--hint);
   line-height: 1.75;
   white-space: pre-line;
   text-wrap: pretty;
@@ -1226,45 +1142,61 @@ button:focus-visible {
   border-radius: 5px;
   scroll-margin: 30px 0;
   background: var(--mark);
-  color: inherit;
+  color: var(--ink);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
 .card-foot {
   flex: none;
-  padding: 12px 24px 16px;
+  padding: 14px 24px 16px;
   border-top: 1px solid var(--line);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 2px 12px;
 }
 
 .card-ask {
-  min-height: 44px;
-  padding: 0 18px 0 14px;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
+  --size: 42px;
+  padding: 0 17px 0 14px;
   gap: 8px;
-  background: var(--fill);
   color: var(--link);
+  font-size: 15px;
   font-weight: 600;
 }
 
 .card-foot a {
-  min-height: 44px;
+  min-height: 42px;
   display: inline-flex;
   align-items: center;
-  color: var(--link);
+  gap: 6px;
+  color: var(--hint);
   font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
 
-.card-foot a:hover {
-  text-decoration: underline;
+/* ---------- Under the mouse, or under a finger ---------- */
+
+/* Not for fingers: after a tap these would stay on until the next tap */
+@media (hover: hover) {
+  .pill:enabled:hover {
+    filter: brightness(1.06);
+  }
+
+  .text-button:hover,
+  .card-foot a:hover,
+  .source:hover .source-subject,
+  .fact:enabled:hover .fact-value {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+:is(.pill, .bar, .row, .ahead):active {
+  filter: brightness(0.95);
 }
 
 /* ---------- Movement ---------- */
@@ -1272,7 +1204,14 @@ button:focus-visible {
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translate(12px, 12px) scale(0.95);
+    transform: translate(12px, 10px) scale(0.96);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(70px);
   }
 }
 
@@ -1291,175 +1230,430 @@ button:focus-visible {
 
 /* ---------- Smaller windows ---------- */
 
-@media (max-width: 1180px) {
+@media (width <= 1120px) {
   .page {
-    grid-template-columns: minmax(0, 1fr) 380px;
+    padding: 0 24px 24px;
+    grid-template-columns: minmax(0, 1fr) 350px;
+    column-gap: 28px;
   }
 
-  .check {
-    width: 316px;
-    justify-content: flex-end;
+  .side {
+    --edge: 16px;
+    padding-top: 18px;
   }
+}
 
-  /* No room for the time of the last check, but always say when it failed */
-  .check-status:not(.failed) {
+/* These are only for narrow screens */
+@media (width > 960px) {
+  .tabs,
+  .soon,
+  .veil {
     display: none;
   }
 }
 
-/* Tablet: the calendar goes below the chat, and the whole page scrolls */
-@media (max-width: 960px) {
+/* ---------- Narrow: phones and tablets ---------- */
+
+/* One part at a time: the brief with the chat, or the calendar. The bar at the bottom switches */
+@media (width <= 960px) {
   .page {
-    display: block;
-    height: auto;
-    min-height: 100vh;
+    /* Space at the left and right. A phone on its side has its camera there, a tablet has room to spare */
+    --side: max(
+      16px,
+      env(safe-area-inset-left),
+      env(safe-area-inset-right),
+      50vw - 340px
+    );
+    height: 100dvh; /* what is left between the bars of the browser */
+    min-height: 0;
+    padding: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
 
+  .main,
+  .side {
+    grid-area: 2 / 1; /* both in the same place */
+  }
+
+  /* Not display: none. This way the hidden part remembers how far it was scrolled,
+     and the email card, which is in .side, can show over both */
+  [data-tab="calendar"] .main,
+  [data-tab="brief"] .side {
+    visibility: hidden;
+  }
+
+  .veil,
+  .card {
+    visibility: visible;
+  }
+
+  .tabs {
+    padding: 0 calc(var(--side) - 16px)
+      max(8px, env(safe-area-inset-bottom) - 10px);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--bar);
+  }
+
+  .tabs button {
+    height: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--soft);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .tabs [aria-current="page"] {
+    color: var(--link);
+    font-weight: 600;
+  }
+
+  /* The top row */
   .top {
-    padding: 22px 24px 0;
-    gap: 16px;
+    padding: max(14px, env(safe-area-inset-top)) var(--side) 8px;
+    gap: 8px;
+  }
+
+  .top .pill {
+    --size: 36px;
+  }
+
+  .logo-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
   }
 
   .lang {
-    margin-right: 0;
+    padding: 0 12px;
+    font-size: 13px;
   }
 
-  .check {
-    width: auto;
+  .check-button {
+    padding: 0 15px 0 12px;
+    font-size: 14px;
   }
 
-  .main {
-    padding: 0 24px 24px;
+  /* The brief */
+  .brief {
+    margin: 0;
+    padding: 12px var(--side) 24px;
   }
 
-  .main::before {
+  .brief-meta {
+    justify-content: space-between;
+    font-size: 13px;
+    line-height: 20px;
+  }
+
+  /* They are at two sides, so there is no dot between them */
+  .last-check::before {
     display: none;
   }
 
-  .brief,
+  .brief h1 {
+    margin: 2px 0 14px;
+    font-size: 25px;
+  }
+
+  /* No room behind "Good morning,"? Then this goes to the next line as a whole */
+  .brief-title {
+    display: inline-block;
+  }
+
+  .bars {
+    border-radius: 20px;
+  }
+
+  .bar {
+    min-height: 70px;
+    padding: 12px 16px;
+    gap: 14px;
+  }
+
+  .bar .tile {
+    --size: 40px;
+  }
+
+  .bar-title {
+    font-size: 16px;
+  }
+
+  .bar-note {
+    font-size: 14px;
+  }
+
+  .bar-weekday {
+    font-size: 15px;
+  }
+
+  .bar-date {
+    font-size: 13px;
+  }
+
+  .ahead {
+    min-height: 46px;
+    margin-top: 12px;
+    padding: 11px 14px 11px 16px;
+    border-radius: 16px;
+    gap: 10px;
+    font-size: 14px;
+  }
+
+  /* Once the chat has started */
   .chatting .brief {
-    padding-top: 32px;
+    padding: 0;
   }
 
-  .bars,
-  .chatting .bars {
-    max-height: none;
+  .brief-line {
+    padding: 6px var(--side) 8px;
+    gap: 8px;
   }
 
+  .brief-line h1 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .minis {
+    display: none;
+  }
+
+  .new-chat {
+    --size: 34px;
+    font-size: 14px;
+  }
+
+  .brief-line .text-button {
+    height: 34px;
+    font-size: 14px;
+  }
+
+  .chatting .things {
+    max-height: 38dvh;
+    margin: 0;
+    padding: 12px var(--side) 14px;
+    border-bottom: 1px solid var(--line);
+    mask-image: none; /* it ends at that line */
+  }
+
+  /* The chat */
   .talk {
-    flex: none;
+    padding: 0 var(--side);
   }
 
+  .question {
+    max-width: 84%;
+    padding: 9px 16px;
+    font-size: 16px;
+  }
+
+  .reply {
+    max-width: none;
+  }
+
+  .answer {
+    font-size: 16px;
+  }
+
+  .source {
+    min-height: 44px;
+  }
+
+  .dock {
+    padding: 0 var(--side) 14px;
+  }
+
+  /* One line that scrolls sideways */
+  .examples {
+    margin: 0 calc(-1 * var(--side));
+    padding: 6px var(--side) 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .example {
+    --size: 36px;
+    padding: 0 14px;
+    font-size: 14px;
+  }
+
+  .ask {
+    min-height: 52px;
+    padding: 6px 6px 6px 20px;
+    border-radius: 26px;
+    flex-wrap: wrap;
+  }
+
+  /* All that is left next to the send button (40px and the gap), so the tag gets a line of its own */
+  .ask input {
+    flex: 1 0 calc(100% - 50px);
+    height: 40px;
+    font-size: 16px; /* with less than 16px, an iPhone zooms in on it */
+  }
+
+  .send,
+  .about {
+    --size: 40px;
+  }
+
+  .about {
+    max-width: 100%;
+  }
+
+  .ask:has(.about) {
+    padding-left: 6px;
+  }
+
+  .ask:has(.about) input {
+    padding-left: 12px;
+  }
+
+  /* The calendar is in a card of its own, with two lists below it. All of it scrolls */
   .side {
-    margin: 0 12px 12px;
-    padding: 20px 20px 12px;
+    padding: 0;
+    background: none;
+    box-shadow: none;
   }
 
   .side-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 28px;
+    overflow-y: auto;
+    padding: 12px var(--side) 20px;
+    display: block;
+    mask-image: var(--fade);
   }
 
   .calendar {
-    padding-bottom: 0;
-    border-bottom: 0;
+    --edge: 14px;
+    padding: 14px var(--edge) 8px;
+    border: 0;
+    border-radius: 22px;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
   }
 
-  .later h3 {
-    margin-top: 2px;
+  .tag {
+    --size: 32px;
+    padding: 0 12px 0 10px;
+    font-size: 14px;
   }
 
-  .bars,
-  .talk,
+  .days {
+    grid-auto-rows: 46px;
+  }
+
+  .day,
+  .day-number {
+    font-size: 16px;
+  }
+
   .later {
     overflow: visible;
+    margin: 0;
+    padding: 0;
     mask-image: none;
+  }
+
+  .soon h3 {
+    margin-top: 18px;
+  }
+
+  /* The email comes up from the bottom, over a dark veil */
+  .veil {
+    position: fixed;
+    z-index: 4;
+    inset: 0;
+    background: rgba(24, 16, 6, 0.45);
   }
 
   .card {
     position: fixed;
     z-index: 5;
     top: auto;
-    left: auto;
-    right: 16px;
-    bottom: 16px;
-    width: min(460px, calc(100vw - 32px));
-    max-height: calc(100vh - 32px);
+    left: 0;
+    bottom: 0;
+    max-width: 680px;
+    max-height: 91dvh;
+    margin: 0 auto;
+    border-radius: 26px 26px 0 0;
+    animation-name: rise;
+    animation-duration: 0.26s;
+  }
+
+  .card-head {
+    padding: 12px 14px 11px 20px;
+  }
+
+  .card-body {
+    padding: 16px 20px 20px;
+  }
+
+  .card-body h2 {
+    font-size: 20px;
+  }
+
+  .fact {
+    padding: 9px 10px;
+  }
+
+  .card-foot {
+    padding: 12px 18px max(20px, env(safe-area-inset-bottom));
   }
 }
 
-/* Phone: one column, and the email comes up from the bottom */
-@media (max-width: 640px) {
-  .top {
-    padding: 18px 20px 0;
-  }
-
-  /* The icon is enough, so the buttons have room */
+/* No room for the name next to the buttons */
+@media (width <= 480px) {
   .logo-name {
     display: none;
   }
+}
 
-  .main {
-    padding: 0 20px 20px;
+/* A phone on its side, or with its keyboard open: keep the room for the words */
+@media (width <= 960px) and (height <= 520px) {
+  .top {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-bottom: 4px;
   }
 
-  .minis .tile {
+  .examples {
     display: none;
   }
 
-  .bar {
-    padding-right: 16px;
+  .chatting .things {
+    max-height: 28dvh;
+    padding-top: 8px;
+    padding-bottom: 10px;
   }
 
-  .bar-words,
-  .chatting .bar-words {
-    flex-direction: column;
-    align-items: flex-start;
+  .dock {
+    padding-bottom: 8px;
   }
 
-  .bar-when,
-  .chatting .bar-when {
-    flex-direction: column;
-    align-items: flex-end;
+  .tabs {
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* Too long: two lines instead of one */
-  .bar-title,
-  .bar-note {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    white-space: normal;
+  .tabs button {
+    height: 44px;
+    flex-direction: row;
+    gap: 7px;
+    font-size: 14px;
   }
+}
 
-  .side-body {
-    display: block;
-  }
-
-  .calendar {
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .later h3 {
-    margin-top: 14px;
-  }
-
-  .veil {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 4;
-    background: rgba(24, 16, 6, 0.46);
-  }
-
-  .card {
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: auto;
-    max-height: 88vh;
-    border-radius: 28px 28px 0 0;
+/* On its side and with its keyboard open: only what you are typing fits */
+@media (width <= 960px) and (height <= 260px) {
+  .top,
+  .tabs {
+    display: none;
   }
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
+import { flushSync } from "react-dom";
 import { getEmail } from "../api";
 import { clock, monthDay, weekday } from "../dates";
 import { text, type Lang } from "../text";
@@ -18,6 +19,7 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
   const [failed, setFailed] = useState(false);
   const [marked, setMarked] = useState<Field | null>(null); // the fact whose words are marked in the text
   const closeButton = useRef<HTMLButtonElement>(null);
+  const mark = useRef<HTMLElement>(null);
   const t = text[lang];
 
   useEffect(() => {
@@ -50,6 +52,12 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
+  function pick(field: Field) {
+    // flushSync: the words are marked before the next line runs, so there is something to scroll to
+    flushSync(() => setMarked(field === marked ? null : field));
+    mark.current?.scrollIntoView({ block: "nearest" });
+  }
+
   // [["key_date", "When"], ["location", "Where"], ...]
   const facts = email
     ? (Object.entries(t.facts[email.category]) as [Field, string][])
@@ -58,16 +66,22 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
   return (
     <article className="card" role="dialog" aria-labelledby="card-title">
       <div className="card-head">
-        {email && <Tile category={email.category} />}
-        <span className="card-kind">{email && t.kinds[email.category]}</span>
+        {email && (
+          <>
+            <Tile category={email.category} />
+            <span className="card-kind" data-category={email.category}>
+              {t.kinds[email.category]}
+            </span>
+          </>
+        )}
         <button
           type="button"
-          className="card-close"
+          className="pill round card-close"
           ref={closeButton}
           aria-label={t.close}
           onClick={onClose}
         >
-          <Icon name="close" size={19} />
+          <Icon name="close" size={18} />
         </button>
       </div>
 
@@ -107,7 +121,7 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
                       // The AI may not copy the words exactly. Then there is nothing to mark
                       disabled={!quote || !email.body.includes(quote)}
                       aria-pressed={field === marked}
-                      onClick={() => setMarked(field === marked ? null : field)}
+                      onClick={() => pick(field)}
                     >
                       <span className="fact-label">{label}</span>
                       <span className="fact-value">
@@ -121,6 +135,7 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
 
             <p className="card-text">
               <MarkedText
+                ref={mark}
                 body={email.body}
                 quote={marked && email.quotes[marked]}
               />
@@ -130,10 +145,10 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
           <div className="card-foot">
             <button
               type="button"
-              className="card-ask"
+              className="pill card-ask"
               onClick={() => onAsk(email)}
             >
-              <Icon name="chat" size={19} />
+              <Icon name="chat" size={18} />
               {t.askThis}
             </button>
             <a
@@ -141,6 +156,7 @@ export function EmailCard({ id, lang, onAsk, onClose }: Props) {
               target="_blank"
               rel="noreferrer"
             >
+              <Icon name="out" size={16} />
               {t.openInGmail}
             </a>
           </div>
@@ -172,23 +188,22 @@ function factValue(email: Email, field: Field, lang: Lang) {
   return email[field] ?? t.notGiven;
 }
 
+type MarkedTextProps = {
+  body: string;
+  quote: string | null; // the words to mark
+  ref: Ref<HTMLElement>;
+};
+
 // The email text in three parts: before the marked words, the words, and after.
 // Other people wrote the email, so it is only ever shown as text, never as HTML
-function MarkedText({ body, quote }: { body: string; quote: string | null }) {
-  const mark = useRef<HTMLElement>(null);
-
-  // In a long email the marked words may be further down
-  useEffect(() => {
-    mark.current?.scrollIntoView({ block: "nearest" });
-  }, [quote]);
-
+function MarkedText({ body, quote, ref }: MarkedTextProps) {
   if (!quote || !body.includes(quote)) return body;
 
   const start = body.indexOf(quote);
   return (
     <>
       {body.slice(0, start)}
-      <mark ref={mark}>{quote}</mark>
+      <mark ref={ref}>{quote}</mark>
       {body.slice(start + quote.length)}
     </>
   );

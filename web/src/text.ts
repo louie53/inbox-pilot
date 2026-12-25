@@ -1,19 +1,29 @@
 // Every fixed word on the page, in Chinese and English.
 // Words that come from an email are shown as they are, never translated.
 
-type When = "thisWeek" | "nextWeek" | "both";
+export type When = "thisWeek" | "nextWeek" | "both";
 
 const ZH_NUMBERS = "零一两三四五六七八九十"; // ZH_NUMBERS[3] is 三
+const ZH_WEEKS = { thisWeek: "这周", nextWeek: "下周", both: "这两周" };
+const EN_WEEKS = {
+  thisWeek: "this week",
+  nextWeek: "next week",
+  both: "coming up",
+};
 
 const zh = {
   comma: "，",
   switchLang: "Switch to English",
+  toNight: "换成夜间",
+  toDay: "换成白天",
+  tabs: { brief: "晨报", calendar: "日程" }, // at the bottom of a phone
 
   // Header
   check: "检查新邮件",
   checking: "正在检查…",
-  checkFailed: "没检查成，再试一次",
-  lastCheck: (time: string, count: number) => `上次 ${time}，看了 ${count} 封`,
+  checkFailed: "没成，再试一次",
+  lastCheck: (time: string) => `上次 ${time}`,
+  checkedCount: (count: number) => `，看了 ${count} 封`,
 
   // Morning brief
   greetings: {
@@ -22,16 +32,15 @@ const zh = {
     evening: "晚上好，",
   },
   today: (date: string, weekday: string) => `${date}，${weekday}`,
-  things: (when: When, count: number) => {
-    const weeks = { thisWeek: "这周", nextWeek: "下周", both: "这两周" };
-    return `${weeks[when]}有${ZH_NUMBERS[count] ?? ` ${count} `}件事`;
-  },
+  weeks: ZH_WEEKS,
+  things: (when: When, count: number) =>
+    `${ZH_WEEKS[when]}有${ZH_NUMBERS[count] ?? ` ${count} `}件事`,
   nothing: "这两周没有要留意的事",
   daysLeft: (count: number) => (count === 0 ? "今天截止" : `还剩 ${count} 天`),
   headsUp: "提前留意：",
   signUpBy: (date: string) => `${date}前要报名`,
   loading: "正在看邮件…",
-  homeFailed: "早报没拿到，可能是后端没开",
+  homeFailed: "晨报没拿到，可能是后端没开",
   retry: "再试一次",
 
   // Chat
@@ -52,6 +61,11 @@ const zh = {
 
   // Calendar
   calendar: "接下来一个月",
+  weeksBack: "往前翻五周",
+  weeksOn: "往后翻五周",
+  toToday: "今天",
+  tagsHint: "只看一类",
+  tags: { meetup: "活动", deal: "优惠", subscription: "续费", other: "其他" },
   later: "再往后",
   nothingLater: "暂时没有",
   dayAndWeekday: (date: string, weekday: string) => `${date}${weekday}`,
@@ -83,11 +97,15 @@ const zh = {
 const en: typeof zh = {
   comma: ", ",
   switchLang: "切换到中文",
+  toNight: "Switch to night",
+  toDay: "Switch to day",
+  tabs: { brief: "Brief", calendar: "Calendar" },
 
   check: "Check mail",
   checking: "Checking…",
-  checkFailed: "Check failed, try again",
-  lastCheck: (time, count) => `Checked ${time}, ${count} emails`,
+  checkFailed: "Failed, try again",
+  lastCheck: (time) => `Checked ${time}`,
+  checkedCount: (count) => `, ${count} emails`,
 
   greetings: {
     morning: "Good morning, ",
@@ -95,14 +113,9 @@ const en: typeof zh = {
     evening: "Good evening, ",
   },
   today: (date, weekday) => `${weekday} ${date}`,
-  things: (when, count) => {
-    const weeks = {
-      thisWeek: "this week",
-      nextWeek: "next week",
-      both: "coming up",
-    };
-    return `${count} ${count === 1 ? "thing" : "things"} ${weeks[when]}`;
-  },
+  weeks: EN_WEEKS,
+  things: (when, count) =>
+    `${count} ${count === 1 ? "thing" : "things"} ${EN_WEEKS[when]}`,
   nothing: "nothing coming up",
   daysLeft: (count) =>
     count === 0
@@ -130,6 +143,17 @@ const en: typeof zh = {
   sources: (count) => `${count} emails`,
 
   calendar: "The month ahead",
+  weeksBack: "Five weeks back",
+  weeksOn: "Five weeks on",
+  toToday: "Today",
+  tagsHint: "Show one kind",
+  // Plural, unlike the names in kinds
+  tags: {
+    meetup: "Events",
+    deal: "Deals",
+    subscription: "Renewals",
+    other: "Other",
+  },
   later: "Later",
   nothingLater: "Nothing yet",
   dayAndWeekday: (date, weekday) => `${weekday} ${date}`,
