@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { checkNewEmails } from "../api";
-import { clock, monthDay } from "../dates";
+import { useLook } from "../look";
 import { text, type Lang } from "../text";
 import type { Home } from "../types";
 import { Icon } from "./Icon";
 
 type Props = {
-  home: Home | null;
   lang: Lang;
   onHome: (home: Home) => void;
   onLang: (lang: Lang) => void;
 };
 
-export function Header({ home, lang, onHome, onLang }: Props) {
+export function Header({ lang, onHome, onLang }: Props) {
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { dark, switchLook } = useLook();
   const t = text[lang];
 
   async function check() {
@@ -32,50 +32,43 @@ export function Header({ home, lang, onHome, onLang }: Props) {
 
   return (
     <header className="top">
-      <div className="logo">
-        <span className="logo-mark">
-          <Icon name="plane" size={20} />
-        </span>
-        <span className="logo-name">Inbox Pilot</span>
-      </div>
+      <span className="logo-mark">
+        <Icon name="plane" size={21} />
+      </span>
+      <span className="logo-name">Inbox Pilot</span>
 
       <button
         type="button"
-        className="lang"
+        className="pill lang"
         aria-label={t.switchLang}
         onClick={() => onLang(lang === "zh" ? "en" : "zh")}
       >
-        <span className={lang === "zh" ? "on" : ""}>中</span> /{" "}
+        <span className={lang === "zh" ? "on" : ""}>中</span>/
         <span className={lang === "en" ? "on" : ""}>EN</span>
       </button>
 
-      <div className="check">
-        <span
-          className={failed ? "check-status failed" : "check-status"}
-          role="status"
-        >
-          {failed ? t.checkFailed : home && lastCheck(home, lang)}
+      <button
+        type="button"
+        className="pill round"
+        aria-label={dark ? t.toDay : t.toNight}
+        onClick={switchLook}
+      >
+        <Icon name={dark ? "sun" : "moon"} size={18} />
+      </button>
+
+      {/* aria-live: a screen reader also says when the words change */}
+      <button
+        type="button"
+        className="pill strong check-button"
+        aria-busy={checking}
+        aria-live="polite"
+        onClick={check}
+      >
+        <Icon name="refresh" size={17} />
+        <span className="one-line">
+          {checking ? t.checking : failed ? t.checkFailed : t.check}
         </span>
-        <button
-          type="button"
-          className="check-button"
-          aria-busy={checking}
-          onClick={check}
-        >
-          <Icon name="refresh" size={19} />
-          {checking ? t.checking : t.check}
-        </button>
-      </div>
+      </button>
     </header>
   );
-}
-
-// 上次 08:00，看了 30 封. Gives the date too if it was not today
-function lastCheck({ today, checked_at, checked_count }: Home, lang: Lang) {
-  const [day, time] = checked_at.split("T");
-  const when =
-    day === today
-      ? clock(time, lang)
-      : `${monthDay(day, lang)} ${clock(time, lang)}`;
-  return text[lang].lastCheck(when, checked_count);
 }

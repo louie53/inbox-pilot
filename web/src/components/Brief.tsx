@@ -1,12 +1,5 @@
-import {
-  addDays,
-  formatDay,
-  mondayOf,
-  monthDay,
-  partOfDay,
-  weekday,
-} from "../dates";
-import { details, isSoon, signUpNote } from "../items";
+import { clock, formatDay, monthDay, partOfDay, weekday } from "../dates";
+import { details, isSoon, signUpNote, weeksOf } from "../items";
 import { text, type Lang } from "../text";
 import type { Home, Item } from "../types";
 import { Icon } from "./Icon";
@@ -23,60 +16,78 @@ type Props = Linked & {
   onOpen: (id: string) => void;
 };
 
-export function Brief({
-  home,
-  lang,
-  chatting,
-  folded,
-  lit,
-  onPoint,
-  onFold,
-  onNewChat,
-  onOpen,
-}: Props) {
-  const t = text[lang];
+export function Brief(props: Props) {
+  const { home, lang, chatting, folded, onFold, onNewChat } = props;
   const { today, items } = home;
+  const t = text[lang];
   const soon = items.filter((item) => isSoon(item, today));
+  const title =
+    soon.length === 0 ? t.nothing : t.things(weeksOf(soon, today), soon.length);
 
   return (
     <section className="brief">
       {!chatting && (
-        <p className="today">
-          {t.today(monthDay(today, lang), weekday(today, lang))}
-        </p>
+        <>
+          <p className="brief-meta">
+            <span>{t.today(monthDay(today, lang), weekday(today, lang))}</span>
+            <span className="last-check" role="status">
+              {t.lastCheck(checkedAt(home, lang))}
+              {t.checkedCount(home.checked_count)}
+            </span>
+          </p>
+          <h1>
+            {t.greetings[partOfDay()]}
+            <span className="brief-title">{title}</span>
+          </h1>
+        </>
       )}
 
-      <div className="brief-head">
-        <h1>
-          {!chatting && t.greetings[partOfDay()]}
-          {title(soon, today, lang)}
-        </h1>
-        {chatting && (
-          <>
-            <span className="minis">
-              {folded &&
-                soon.map((item) => (
-                  <Tile key={item.id} category={item.category} />
-                ))}
-            </span>
-            <button type="button" className="text-button" onClick={onNewChat}>
-              {t.newChat}
-            </button>
-            <button
-              type="button"
-              className="text-button fold"
-              aria-expanded={!folded}
-              onClick={() => onFold(!folded)}
-            >
-              {folded ? t.show : t.hide}
-              <Icon name="down" size={18} />
-            </button>
-          </>
-        )}
-      </div>
+      {chatting && (
+        <div className="brief-line">
+          <h1 className="one-line">{title}</h1>
+          <span className="minis">
+            {folded &&
+              soon.map((item) => (
+                <Tile key={item.id} category={item.category} />
+              ))}
+          </span>
+          <button type="button" className="pill new-chat" onClick={onNewChat}>
+            <Icon name="plus" size={16} />
+            {t.newChat}
+          </button>
+          <button
+            type="button"
+            className="text-button"
+            aria-expanded={!folded}
+            onClick={() => onFold(!folded)}
+          >
+            {folded ? t.show : t.hide}
+            <Icon name="down" size={17} />
+          </button>
+        </div>
+      )}
 
-      {!(chatting && folded) && (
-        <ul className={soon.length > 4 ? "bars many scroll" : "bars scroll"}>
+      {!folded && <Things {...props} soon={soon} />}
+    </section>
+  );
+}
+
+// One row for each thing, and one line for every sign-up that is still open
+function Things({
+  soon,
+  home,
+  lang,
+  lit,
+  onPoint,
+  onOpen,
+}: Props & { soon: Item[] }) {
+  const { today, items } = home;
+  const t = text[lang];
+
+  return (
+    <div className="things scroll">
+      {soon.length > 0 && (
+        <ul className={soon.length > 4 ? "bars many" : "bars"}>
           {soon.map((item) => (
             <li key={item.id}>
               <LinkedButton
@@ -88,8 +99,8 @@ export function Brief({
               >
                 <Tile category={item.category} />
                 <span className="bar-words">
-                  <span className="bar-title one-line">{item.title}</span>
-                  <span className="bar-note one-line">
+                  <span className="bar-title two-lines">{item.title}</span>
+                  <span className="bar-note two-lines">
                     {details(item, today, lang)}
                   </span>
                 </span>
@@ -104,49 +115,42 @@ export function Brief({
               </LinkedButton>
             </li>
           ))}
-
-          {/* One line for every sign-up that is still open, even if the event itself is far away */}
-          {items.map((item) => {
-            const signUp = signUpNote(item, today, lang);
-            if (!signUp) return null;
-            return (
-              <li key={`signup-${item.id}`}>
-                <LinkedButton
-                  className="ahead"
-                  ids={[item.id]}
-                  lit={lit}
-                  onPoint={onPoint}
-                  onClick={() => onOpen(item.id)}
-                >
-                  <span className="ahead-icon">
-                    <Icon name="clock" size={21} />
-                  </span>
-                  <span>
-                    <b>{t.headsUp}</b>
-                    {item.title}
-                    {t.comma}
-                    {signUp}
-                  </span>
-                </LinkedButton>
-              </li>
-            );
-          })}
         </ul>
       )}
-    </section>
+
+      {/* Of all items, because the event itself can be far away */}
+      {items.map((item) => {
+        const signUp = signUpNote(item, today, lang);
+        if (!signUp) return null;
+        return (
+          <LinkedButton
+            key={item.id}
+            className="ahead"
+            ids={[item.id]}
+            lit={lit}
+            onPoint={onPoint}
+            onClick={() => onOpen(item.id)}
+          >
+            <Icon name="bell" size={18} />
+            <span>
+              {t.headsUp}
+              {item.title}
+              {t.comma}
+              {signUp}
+            </span>
+          </LinkedButton>
+        );
+      })}
+    </div>
   );
 }
 
-// 下周有三件事, 3 things next week
-function title(soon: Item[], today: string, lang: Lang) {
-  const t = text[lang];
-  if (soon.length === 0) return t.nothing;
-
-  const nextMonday = addDays(mondayOf(today), 7);
-  const thisWeek = soon.filter((item) => item.key_date < nextMonday);
-  if (thisWeek.length === 0) return t.things("nextWeek", soon.length);
-  if (thisWeek.length === soon.length) return t.things("thisWeek", soon.length);
-  return t.things("both", soon.length);
+// 08:00, or 12 月 23 日 08:00 if it was not today
+function checkedAt({ today, checked_at }: Home, lang: Lang) {
+  const [day, time] = checked_at.split("T");
+  return day === today
+    ? clock(time, lang)
+    : `${monthDay(day, lang)} ${clock(time, lang)}`;
 }
 
 // Chinese leaves out the month when it is this month: 28 日, but 1 月 2 日

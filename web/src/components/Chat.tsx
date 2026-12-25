@@ -35,7 +35,6 @@ export function Chat({
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState(""); // what is in the input
   const talk = useRef<HTMLDivElement>(null);
-  const form = useRef<HTMLFormElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const t = text[lang];
   const waiting = turns.at(-1)?.reply === "waiting";
@@ -45,11 +44,9 @@ export function Chat({
     if (startFocused || about) input.current?.focus();
   }, [startFocused, about]);
 
-  // Show the newest words. On a wide screen the chat scrolls, on a narrow one the whole page does
+  // Show the newest words. .talk is column-reverse, so 0 is the bottom
   useEffect(() => {
-    if (turns.length === 0) return;
-    talk.current?.scrollTo({ top: 0 }); // .talk is column-reverse, so 0 is the bottom
-    form.current?.scrollIntoView({ block: "end" }); // the input at the bottom, the answer right above it
+    talk.current?.scrollTo({ top: 0 });
   }, [turns]);
 
   async function ask(question: string) {
@@ -110,64 +107,65 @@ export function Chat({
         </div>
       )}
 
-      {/* A real form: Enter sends, but not while it is choosing Chinese characters */}
-      <form
-        className="ask"
-        ref={form}
-        onSubmit={(event) => {
-          event.preventDefault(); // or the browser reloads the page
-          if (waiting || !draft.trim()) return;
-          ask(draft.trim());
-          setDraft("");
-        }}
-      >
-        {about && (
-          <button
-            type="button"
-            className="about"
-            aria-label={t.notOnly(about.title)}
-            onClick={() => {
-              onClearAbout();
-              input.current?.focus();
-            }}
-          >
-            <span className="one-line">{about.title}</span>
-            <Icon name="close" size={15} />
-          </button>
+      <div className="dock">
+        {turns.length === 0 && (
+          <div className="examples">
+            {t.examples.map((example) => (
+              <button
+                key={example}
+                type="button"
+                className="pill example"
+                onClick={() => ask(example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
         )}
-        <input
-          ref={input}
-          type="text"
-          autoComplete="off"
-          placeholder={about ? t.askAbout : t.askAnything}
-          aria-label={about ? t.askAbout : t.askAnything}
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-        <button
-          type="submit"
-          className="send"
-          aria-label={t.send}
-          aria-disabled={waiting}
-        >
-          <Icon name="send" size={20} />
-        </button>
-      </form>
 
-      {turns.length === 0 && (
-        <div className="examples">
-          {t.examples.map((example) => (
+        {/* A real form: Enter sends, but not while it is choosing Chinese characters */}
+        <form
+          className="ask"
+          onSubmit={(event) => {
+            event.preventDefault(); // or the browser reloads the page
+            if (waiting || !draft.trim()) return;
+            ask(draft.trim());
+            setDraft("");
+          }}
+        >
+          {about && (
             <button
-              key={example}
               type="button"
-              className="example"
-              onClick={() => ask(example)}
+              className="pill about"
+              aria-label={t.notOnly(about.title)}
+              onClick={() => {
+                onClearAbout();
+                input.current?.focus();
+              }}
             >
-              {example}
+              <span className="one-line">{about.title}</span>
+              <Icon name="close" size={15} />
             </button>
-          ))}
-        </div>
-      )}
+          )}
+          <input
+            ref={input}
+            type="text"
+            autoComplete="off"
+            placeholder={about ? t.askAbout : t.askAnything}
+            aria-label={about ? t.askAbout : t.askAnything}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+          />
+          <button
+            type="submit"
+            className="pill round strong send"
+            aria-label={t.send}
+            aria-disabled={waiting}
+          >
+            <Icon name="send" size={20} />
+          </button>
+        </form>
+      </div>
     </>
   );
 }
@@ -190,7 +188,7 @@ function Sources({ sources, lang, openId, onOpen }: SourcesProps) {
     return (
       <button
         type="button"
-        className="chip"
+        className="pill chip"
         aria-pressed={source.id === openId}
         onClick={() => onOpen(source.id)}
       >
@@ -204,7 +202,7 @@ function Sources({ sources, lang, openId, onOpen }: SourcesProps) {
     <>
       <button
         type="button"
-        className="chip"
+        className="pill chip"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >

@@ -2,7 +2,28 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- viewport-fit: a phone gives the page the whole screen, style.css keeps clear of its edges.
+         interactive-widget: the page gets shorter while the keyboard is open, so the input stays above it -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <!-- On a phone, the bar with the clock gets the color of the top of the page. look.ts keeps it right -->
+    <meta
+      name="theme-color"
+      content="#faead9"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#3f2817"
+      media="(prefers-color-scheme: dark)"
+    />
+    <script>
+      // Day or night, if the button picked one. Here and not in React, or the page would flash first
+      document.documentElement.dataset.look =
+        localStorage.getItem("look") ?? "";
+    </script>
     <link rel="icon" href="/icon.svg" />
     <title>Inbox Pilot</title>
   </head>

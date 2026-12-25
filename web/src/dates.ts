@@ -22,6 +22,13 @@ export function mondayOf(day: string) {
   return addDays(day, -((toDate(day).getDay() + 6) % 7));
 }
 
+// The calendar shows five weeks at a time. Page 0 starts on this Monday, page 1 comes right after it
+export const PAGE_DAYS = 35;
+
+export function pageOf(day: string, today: string) {
+  return Math.floor(daysBetween(mondayOf(today), day) / PAGE_DAYS);
+}
+
 // Rounded, because a day has 23 or 25 hours when the clocks change
 export function daysBetween(from: string, to: string) {
   return Math.round(

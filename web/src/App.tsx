@@ -6,12 +6,18 @@ import { Chat, type About } from "./components/Chat";
 import { EmailCard } from "./components/EmailCard";
 import { Header } from "./components/Header";
 import { Later } from "./components/Later";
-import { isSoon, signUpEndsOn } from "./items";
+import { Tabs, type Tab } from "./components/Tabs";
+import { pageOf } from "./dates";
+import { isOn, isSoon, ofKind } from "./items";
 import { firstLang, text, type Lang } from "./text";
-import type { Email, Home } from "./types";
+import type { Category, Email, Home } from "./types";
+
+// A phone or tablet: one part at a time. The same width as in style.css
+const narrow = matchMedia("(width <= 960px)");
 
 export function App() {
   const [lang, setLang] = useState(firstLang);
+  const [tab, setTab] = useState<Tab>("brief"); // the part that a narrow screen shows
   const [home, setHome] = useState<Home | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -21,8 +27,11 @@ export function App() {
   const [about, setAbout] = useState<About | null>(null);
 
   const [openId, setOpenId] = useState<string | null>(null); // the email in the card
-  const [pointed, setPointed] = useState<string[]>([]); // the emails under the mouse
+  const [pickedId, setPickedId] = useState<string | null>(null); // the one opened last. Still lit after its card is closed
   const [pickedDay, setPickedDay] = useState<string | null>(null); // the day clicked in the calendar
+  const [pickedKind, setPickedKind] = useState<Category | null>(null); // the tag clicked above it
+  const [pointed, setPointed] = useState<string[]>([]); // the emails under the mouse
+  const [page, setPage] = useState(0); // the calendar is this many times five weeks ahead
 
   const t = text[lang];
 
@@ -47,20 +56,21 @@ export function App() {
   // What happens on the picked day may be out of view
   useEffect(() => {
     if (!pickedDay) return;
-    const first = document.querySelector(".bar.lit, .row.lit");
-    first?.scrollIntoView({ block: "nearest" });
+    [...document.querySelectorAll(".bar.lit, .row.lit")]
+      .find((row) => row.checkVisibility({ visibilityProperty: true }))
+      ?.scrollIntoView({ block: "nearest" });
   }, [pickedDay]);
 
   function itemsOn(day: string) {
     if (!home) return [];
-    return home.items.filter(
-      (item) => item.key_date === day || signUpEndsOn(item, day, home.today),
+    return ofKind(home.items, pickedKind).filter((item) =>
+      isOn(item, day, home.today),
     );
   }
 
   // These emails are lit up everywhere on the page. Worked out again on every render, so nothing to keep in sync
   const lit = [...pointed];
-  if (openId) lit.push(openId);
+  if (pickedId) lit.push(pickedId);
   if (pickedDay) lit.push(...itemsOn(pickedDay).map((item) => item.id));
 
   function changeLang(lang: Lang) {
@@ -68,43 +78,73 @@ export function App() {
     localStorage.setItem("lang", lang);
   }
 
-  function pickDay(day: string) {
-    if (day === pickedDay) {
-      setPickedDay(null); // the second click lets go of it
-      return;
-    }
-    setPickedDay(day);
-    // Unfold the brief if that day is in it
-    if (home && itemsOn(day).some((item) => isSoon(item, home.today))) {
-      setFolded(false);
-    }
+  function letGo() {
+    setPickedId(null);
+    setPickedDay(null);
+    setPointed([]);
   }
 
-  function startChat() {
-    setChatting(true);
-    setFolded(true);
-    setPointed([]);
+  function openEmail(id: string) {
+    letGo();
+    setOpenId(id);
+    setPickedId(id);
+
+    // Make sure its day is in the calendar
+    const item = home?.items.find((item) => item.id === id);
+    if (!home || !item) return;
+    setPage(pageOf(item.key_date, home.today));
+    if (item.category !== pickedKind) setPickedKind(null);
+  }
+
+  // null lets go of the day
+  function pickDay(day: string | null) {
+    letGo();
+    setPickedDay(day);
+    // Unfold the brief if that day is in it. On a narrow screen that is the other part, so leave it alone
+    if (!day || !home || narrow.matches) return;
+    if (itemsOn(day).some((item) => isSoon(item, home.today))) setFolded(false);
+  }
+
+  // The second click lets go of it
+  function pickKind(kind: Category) {
+    setPickedKind(kind === pickedKind ? null : kind);
     setPickedDay(null);
   }
 
+  function turnTo(page: number) {
+    setPage(page);
+    setPickedDay(null); // that day is not on the new page
+  }
+
+  function startChat() {
+    letGo();
+    setChatting(true);
+    setFolded(true);
+  }
+
   function newChat() {
+    letGo();
     setChatCount(chatCount + 1);
     setChatting(false);
     setFolded(false);
     setAbout(null);
     setOpenId(null);
-    setPickedDay(null);
   }
 
   function askAbout(email: Email) {
     setAbout({ id: email.id, title: email.title });
-    // On a narrow screen the card covers the input
-    if (matchMedia("(max-width: 960px)").matches) setOpenId(null);
+    // On a narrow screen the card covers the input, and the input is in the first part
+    if (narrow.matches) setOpenId(null);
+    setTab("brief");
   }
 
   return (
-    <div className={chatting ? "page chatting" : "page"}>
-      <Header home={home} lang={lang} onHome={setHome} onLang={changeLang} />
+    // Until there is something in the calendar, stay with the brief: it says what is going on
+    <div
+      className={chatting ? "page chatting" : "page"}
+      data-tab={home ? tab : "brief"}
+    >
+      <Header lang={lang} onHome={setHome} onLang={changeLang} />
 
       <main className="main">
         {home ? (
@@ -117,16 +157,16 @@ export function App() {
             onPoint={setPointed}
             onFold={setFolded}
             onNewChat={newChat}
-            onOpen={setOpenId}
+            onOpen={openEmail}
           />
         ) : (
           <section className="brief">
-            <div className="brief-head">
+            <div className={chatting ? "brief-line" : undefined}>
               <h1>{failed ? t.homeFailed : t.loading}</h1>
               {failed && (
                 <button
                   type="button"
-                  className="text-button"
+                  className="pill strong"
                   onClick={loadHome}
                 >
                   {t.retry}
@@ -143,30 +183,37 @@ export function App() {
           lang={lang}
           about={about}
           openId={openId}
-          startFocused={chatCount > 0}
+          // On a touch screen this would open the keyboard, over half of the page
+          startFocused={chatCount > 0 && matchMedia("(hover: hover)").matches}
           onStart={startChat}
-          onOpen={setOpenId}
+          onOpen={openEmail}
           onClearAbout={() => setAbout(null)}
         />
       </main>
 
       <aside className="side">
         {home && (
-          <div className="side-body">
+          <div className="side-body scroll">
             <Calendar
               home={home}
               lang={lang}
+              page={page}
               lit={lit}
               pickedDay={pickedDay}
+              pickedId={pickedId}
+              pickedKind={pickedKind}
               onPoint={setPointed}
-              onPick={pickDay}
+              onPage={turnTo}
+              onPickDay={pickDay}
+              onPickKind={pickKind}
             />
             <Later
               home={home}
               lang={lang}
+              pickedKind={pickedKind}
               lit={lit}
               onPoint={setPointed}
-              onOpen={setOpenId}
+              onOpen={openEmail}
             />
           </div>
         )}
@@ -185,6 +232,8 @@ export function App() {
           </>
         )}
       </aside>
+
+      <Tabs tab={home ? tab : "brief"} lang={lang} onTab={setTab} />
     </div>
   );
 }

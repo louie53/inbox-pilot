@@ -1,76 +1,51 @@
-const solid = { fill: "currentColor", fillRule: "evenodd" } as const;
-const outline = {
-  fill: "none",
-  stroke: "currentColor",
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-} as const;
-
+// Every icon is one line, drawn on a square of 24 by 24.
+// The number is how wide that line is: small icons need a wider one
 const shapes = {
-  plane: (
-    <g {...solid}>
-      <path d="M21.5 2.5 2.5 10.2l7.3 2.9Z" />
-      <path d="M21.5 2.5 11 14.3l2.9 7.2Z" />
-    </g>
-  ),
-  people: (
-    <path
-      {...solid}
-      d="M5.2 8a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0-7.6 0ZM2 19.2C2 15.8 5.1 13.5 9 13.5s7 2.3 7 5.7c0 .5-.3.8-.8.8H2.8c-.5 0-.8-.3-.8-.8ZM15.3 11.6a3.7 3.7 0 0 0 0-7.3 5.6 5.6 0 0 1 0 7.3ZM17.7 20h3.5c.5 0 .8-.3.8-.8 0-2.7-2-4.7-4.9-5.4a6.6 6.6 0 0 1 .6 6.2Z"
-    />
-  ),
-  tag: (
-    <path
-      {...solid}
-      d="M3 5.2C3 4 4 3 5.2 3h6.6c.6 0 1.2.2 1.6.7l7 7a2.2 2.2 0 0 1 0 3.1l-6.6 6.6a2.2 2.2 0 0 1-3.1 0l-7-7A2.3 2.3 0 0 1 3 11.8V5.2Zm5 4.5a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4Z"
-    />
-  ),
-  card: (
-    <path
-      {...solid}
-      d="M4.7 5h14.6C20.8 5 22 6.2 22 7.7V8.5H2v-.8C2 6.2 3.2 5 4.7 5ZM2 11h20v5.3c0 1.5-1.2 2.7-2.7 2.7H4.7A2.7 2.7 0 0 1 2 16.3V11Zm3.5 3.2v1.6h4.5v-1.6H5.5Z"
-    />
-  ),
-  envelope: (
-    <path
-      {...solid}
-      d="M4.7 5h14.6C20.8 5 22 6.2 22 7.7v.4l-10 6-10-6v-.4C2 6.2 3.2 5 4.7 5ZM2 10.4l9.5 5.7c.3.2.7.2 1 0L22 10.4v5.9c0 1.5-1.2 2.7-2.7 2.7H4.7A2.7 2.7 0 0 1 2 16.3v-5.9Z"
-    />
-  ),
-  refresh: (
-    <g {...outline} strokeWidth="2.4">
-      <path d="M20 12a8 8 0 1 1-2.5-5.8" />
-      <path d="M20 3v4.5h-4.5" />
-    </g>
-  ),
-  down: <path {...outline} strokeWidth="2.2" d="m6 9 6 6 6-6" />,
-  close: <path {...outline} strokeWidth="2.4" d="M6 6l12 12M18 6 6 18" />,
-  clock: (
-    <g {...outline} strokeWidth="2.1">
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M12 7.5V12l3 2" />
-    </g>
-  ),
-  mail: (
-    <g {...outline} strokeWidth="2">
-      <rect x="3" y="5" width="18" height="14" rx="3" />
-      <path d="m4 7.5 8 6 8-6" />
-    </g>
-  ),
-  chat: (
-    <path
-      {...outline}
-      strokeWidth="2"
-      d="M20.5 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.7a8 8 0 1 1 15.1-3.8Z"
-    />
-  ),
-  send: (
-    <g {...outline} strokeWidth="2.6">
-      <path d="M12 20V5" />
-      <path d="m5.5 11.5 6.5-6.5 6.5 6.5" />
-    </g>
-  ),
-};
+  plane: [
+    1.9,
+    "M20.8 3.2 3.6 9.3c-.6.2-.6 1 0 1.3l6.7 3.1 3.1 6.7c.3.6 1.1.6 1.3 0L20.8 3.2ZM20.8 3.2 10.3 13.7",
+  ],
+  moon: [2, "M20 14.3A8.3 8.3 0 1 1 9.7 4a6.5 6.5 0 0 0 10.3 10.3Z"],
+  sun: [
+    2,
+    "M8.1 12a3.9 3.9 0 1 0 7.8 0a3.9 3.9 0 1 0-7.8 0ZM12 2.9v1.6M12 19.5v1.6M2.9 12h1.6M19.5 12h1.6M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1",
+  ],
+  refresh: [2.3, "M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"],
+
+  // The kinds of email
+  calendar: [
+    2,
+    "M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM3.5 10h17M8 2.8v4M16 2.8v4",
+  ],
+  tag: [
+    2,
+    "M3.5 5.5v5.8c0 .6.2 1.1.6 1.5l7.4 7.4a2.2 2.2 0 0 0 3.1 0l5.6-5.6a2.2 2.2 0 0 0 0-3.1l-7.4-7.4c-.4-.4-.9-.6-1.5-.6H5.5a2 2 0 0 0-2 2ZM8.1 8.1h.01",
+  ],
+  card: [
+    2,
+    "M5.5 5h13a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-13a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM2.5 10h19",
+  ],
+  mail: [
+    2,
+    "M6 5h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM4 7.5l8 6 8-6",
+  ],
+
+  bell: [
+    2,
+    "M6.4 9.6a5.6 5.6 0 0 1 11.2 0c0 4.4 1.8 5.7 1.9 6.9h-15c.1-1.2 1.9-2.5 1.9-6.9ZM10.1 19.9a2.2 2.2 0 0 0 3.8 0",
+  ],
+  chat: [2, "M20.5 11.5a8 8 0 0 1-11.6 7.1L4 20l1.4-4.7a8 8 0 1 1 15.1-3.8Z"],
+  out: [
+    2,
+    "M14 4h6v6M20 4l-8.5 8.5M18 14.5v3a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 4 17.5v-9A2.5 2.5 0 0 1 6.5 6h3",
+  ],
+  plus: [2.2, "M12 5.5v13M5.5 12h13"],
+  close: [2.3, "M6 6l12 12M18 6 6 18"],
+  down: [2.2, "m6 9 6 6 6-6"],
+  back: [2.4, "m14.5 6-6 6 6 6"],
+  next: [2.4, "m9.5 6 6 6-6 6"],
+  send: [2.5, "M12 19.5V5M5.5 11.5l6.5-6.5 6.5 6.5"],
+} as const;
 
 type Props = {
   name: keyof typeof shapes;
@@ -79,9 +54,10 @@ type Props = {
 
 // Takes the color of the text around it. Hidden from screen readers, because there are always words too
 export function Icon({ name, size }: Props) {
+  const [width, line] = shapes[name];
   return (
     <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      {shapes[name]}
+      <path d={line} strokeWidth={width} />
     </svg>
   );
 }

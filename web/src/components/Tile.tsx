@@ -2,10 +2,10 @@ import type { Category } from "../types";
 import { Icon } from "./Icon";
 
 const icons = {
-  meetup: "people",
+  meetup: "calendar",
   deal: "tag",
   subscription: "card",
-  other: "envelope",
+  other: "mail",
 } as const;
 
 // The small colored square that shows what kind of email it is. style.css picks the color by data-category
