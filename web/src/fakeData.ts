@@ -1,4 +1,17 @@
-import type { Answer, Email, Home, Item, Source } from "./types";
+import type {
+  Answer,
+  Asked,
+  Category,
+  ChatInfo,
+  Choice,
+  Email,
+  Home,
+  Item,
+  OwnEvent,
+  Plan,
+  Profile,
+  Source,
+} from "./types";
 
 // Made-up data, used until the backend is connected. No real emails in here.
 
@@ -231,6 +244,64 @@ We are still looking for a place and will email again soon. If you know a room t
   },
 };
 
+// A receipt is not about a date that is still to come, so it is not in the brief or the calendar
+function receipt(
+  email: Pick<Email, "id" | "from" | "date" | "subject" | "body" | "title"> & {
+    amount: string;
+  },
+): Email {
+  const none = { key_date: null, signup_deadline: null, location: null };
+  return {
+    ...email,
+    ...none,
+    category: "subscription",
+    time: null,
+    quotes: { ...none, amount: email.amount },
+  };
+}
+
+const tunes = receipt({
+  id: "tunes",
+  from: "Tune Garden <receipts@tune-garden.example>",
+  date: "2026-12-12T07:30:00",
+  subject: "Your Tune Garden receipt",
+  body: `Hi,
+
+Thanks for listening with us. We charged $16.99 to your saved card for one more month of Tune Garden.
+
+You can cancel in the app at any time.`,
+  title: "Tune Garden",
+  amount: "$16.99",
+});
+
+const gym = receipt({
+  id: "gym",
+  from: "城东健身房 <hello@east-gym.example>",
+  date: "2026-03-15T10:20:00",
+  subject: "年卡办好了",
+  body: `欢迎加入城东健身房。
+
+年卡 $240，从今天起用一年。
+
+到期不会自动续，想接着练的话，到时候来前台办就行。`,
+  title: "健身房年卡",
+  amount: "$240",
+});
+
+const notes = receipt({
+  id: "notes",
+  from: "云笔记 <bill@cloud-notes.example>",
+  date: "2026-06-03T08:00:00",
+  subject: "云笔记会员续费成功",
+  body: `你好，
+
+已经从你的卡上扣了 $36，会员又续了一年。
+
+到期会自动续。不想续的话，可以在设置里关掉。`,
+  title: "云笔记会员",
+  amount: "$36",
+});
+
 export const fakeEmails: Record<string, Email> = {
   rust,
   fruit,
@@ -241,6 +312,9 @@ export const fakeEmails: Record<string, Email> = {
   agents,
   source,
   cloud,
+  tunes,
+  gym,
+  notes,
 };
 
 // ---------- Brief and calendar ----------
@@ -266,6 +340,11 @@ function toItem(email: DatedEmail): Item {
     signup_deadline,
     location,
     amount,
+    repeat: null,
+    reminder: null,
+    in_calendar: false,
+    muted: false,
+    closed: false,
   };
 }
 
@@ -343,4 +422,219 @@ export function fakeAnswer(question: string): Answer {
 // A short wait, so you can see what the page looks like while it waits
 export function fakeWait(milliseconds: number) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+// ---------- Subscriptions ----------
+
+// The next payment comes first
+export const fakePlans: Plan[] = [
+  {
+    id: "cloudbox",
+    name: "CloudBox",
+    price: 17.99,
+    every: "month",
+    next_date: "2026-12-31",
+    renews: true,
+  },
+  {
+    id: "tunes",
+    name: "Tune Garden",
+    price: 16.99,
+    every: "month",
+    next_date: "2027-01-12",
+    renews: true,
+  },
+  {
+    id: "gym",
+    name: "城东健身房",
+    price: 240,
+    every: "year",
+    next_date: "2027-03-15",
+    renews: false,
+  },
+  {
+    id: "notes",
+    name: "云笔记",
+    price: 36,
+    every: "year",
+    next_date: "2027-06-03",
+    renews: true,
+  },
+];
+
+// One of the three emails that come in is about a subscription
+export const fakePlansAfterCheck: Plan[] = [
+  {
+    id: "domain",
+    name: "Domain Desk",
+    price: 25,
+    every: "year",
+    next_date: "2026-12-31",
+    renews: false,
+  },
+  ...fakePlans,
+];
+
+// ---------- What the backend will keep in its database ----------
+
+type Kept = {
+  signed_in: boolean;
+  profile: Profile;
+  chats: (ChatInfo & { asked: Asked[] })[]; // newest first
+  choices: Record<string, Partial<Record<Choice, boolean>>>; // for each email id
+  categories: Record<string, Category>; // the kind you chose, for each email id the AI had wrong
+  events: (OwnEvent & { id: string })[]; // what you put in yourself
+};
+
+// For someone new
+export const empty: Kept = {
+  signed_in: false,
+  profile: {
+    name: "Alex",
+    email: "alex@mail.example",
+    about: "",
+    remind: ["meetup", "deal", "subscription", "other"],
+    brief_at: "08:00",
+    notify: null,
+    gmail_connected: true,
+    is_new: true,
+  },
+  chats: [],
+  choices: {},
+  categories: {},
+  events: [],
+};
+
+const atFirst: Kept = {
+  ...empty,
+  chats: [
+    {
+      id: "chat-3",
+      title: "哪些活动要提前报名？",
+      asked_at: "2026-12-23T20:15:00",
+      asked: [
+        {
+          question: "哪些活动要提前报名？",
+          answer: fakeAnswers["哪些活动要提前报名？"],
+        },
+        {
+          question: "AI Agents Night 几点开始？",
+          answer: {
+            answer: "1 月 6 日周三晚上 6 点半，在线上。链接当天才发。",
+            sources: [agents].map(toSource),
+          },
+        },
+      ],
+    },
+    {
+      id: "chat-2",
+      title: "CloudBox 不想续了，什么时候之前取消？",
+      asked_at: "2026-12-21T09:40:00",
+      asked: [
+        {
+          question: "CloudBox 不想续了，什么时候之前取消？",
+          answer: {
+            answer:
+              "12 月 31 日之前，在账号设置里取消。那天会自动扣 $17.99。取消以后文件还留 30 天。",
+            sources: [cloudbox].map(toSource),
+          },
+        },
+      ],
+    },
+    {
+      id: "chat-1",
+      title: "Is the Rust meetup OK for beginners?",
+      asked_at: "2026-12-19T21:05:00",
+      asked: [
+        {
+          question: "Is the Rust meetup OK for beginners?",
+          answer: {
+            answer:
+              "Yes, beginners are welcome, and you do not have to sign up. Monday 28 December at 6pm, GridAKL, level 1.",
+            sources: [rust].map(toSource),
+          },
+        },
+      ],
+    },
+  ],
+};
+
+// For now it is in localStorage, so it is still there when you open the app again
+export function kept(): Kept {
+  const saved = JSON.parse(localStorage.getItem("fake-backend") ?? "{}");
+  // What was saved by an older version has no value yet for a new setting
+  const profile = { ...atFirst.profile, ...saved.profile };
+  return { ...atFirst, ...saved, profile };
+}
+
+export function keep(change: Partial<Kept>) {
+  const all = { ...kept(), ...change };
+  localStorage.setItem("fake-backend", JSON.stringify(all));
+}
+
+// Adds to the chat with this id, or starts it
+export function keepAnswer(id: string, asked: Asked) {
+  const { chats } = kept();
+  const chat = chats.find((chat) => chat.id === id);
+  const time = new Date().toTimeString().slice(0, 8); // "20:15:00"
+  const changed = {
+    id,
+    title: chat ? chat.title : asked.question,
+    asked_at: `${fakeHome.today}T${time}`,
+    asked: chat ? [...chat.asked, asked] : [asked],
+  };
+  keep({ chats: [changed, ...chats.filter((chat) => chat.id !== id)] });
+}
+
+// What you put in yourself, without the facts that only an email has
+function toOwnItem(event: Kept["events"][number]): Item {
+  return {
+    ...event,
+    category: "own",
+    signup_deadline: null,
+    location: null,
+    amount: null,
+    in_calendar: false,
+    muted: false,
+    closed: false,
+  };
+}
+
+// An email, or the item about it, with the kind you chose.
+// Later the AI looks for the new facts. Here it only loses the ones that its new kind does not have
+export function corrected<Thing extends Email | Item>(thing: Thing): Thing {
+  const category = kept().categories[thing.id];
+  if (!category) return thing;
+  const isEvent = category === "meetup";
+  return {
+    ...thing,
+    category,
+    signup_deadline: isEvent ? thing.signup_deadline : null,
+    location: isEvent ? thing.location : null,
+  };
+}
+
+// An answer, with the kinds you chose for the emails under it
+export function withKinds(answer: Answer): Answer {
+  const { categories } = kept();
+  const sources = answer.sources.map((source) => ({
+    ...source,
+    category: categories[source.id] ?? source.category,
+  }));
+  return { ...answer, sources };
+}
+
+// The items with what you chose for them, and between them your own ones.
+// Later the backend also moves something that repeats to its next day, when a day is over
+export function withKept(home: Home): Home {
+  const { choices, events } = kept();
+  const emails = home.items.map((item) => ({
+    ...corrected(item),
+    ...choices[item.id],
+  }));
+  const when = (item: Item) => `${item.key_date} ${item.time ?? ""}`; // a whole day comes before a time
+  const items = [...emails, ...events.map(toOwnItem)].sort((a, b) =>
+    when(a).localeCompare(when(b)),
+  );
+  return { ...home, items };
 }

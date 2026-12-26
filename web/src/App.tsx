@@ -7,10 +7,10 @@ import { EmailCard } from "./components/EmailCard";
 import { Header } from "./components/Header";
 import { Later } from "./components/Later";
 import { Tabs, type Tab } from "./components/Tabs";
-import { pageOf } from "./dates";
+import { daysOn, pageOf } from "./dates";
 import { isOn, isSoon, ofKind } from "./items";
 import { firstLang, text, type Lang } from "./text";
-import type { Category, Email, Home } from "./types";
+import type { Email, Home, Kind } from "./types";
 
 // A phone or tablet: one part at a time. The same width as in style.css
 const narrow = matchMedia("(width <= 960px)");
@@ -29,9 +29,9 @@ export function App() {
   const [openId, setOpenId] = useState<string | null>(null); // the email in the card
   const [pickedId, setPickedId] = useState<string | null>(null); // the one opened last. Still lit after its card is closed
   const [pickedDay, setPickedDay] = useState<string | null>(null); // the day clicked in the calendar
-  const [pickedKind, setPickedKind] = useState<Category | null>(null); // the tag clicked above it
+  const [pickedKind, setPickedKind] = useState<Kind | null>(null); // the tag clicked above it
   const [pointed, setPointed] = useState<string[]>([]); // the emails under the mouse
-  const [page, setPage] = useState(0); // the calendar is this many times five weeks ahead
+  const [page, setPage] = useState(0); // the calendar is this many months ahead
 
   const t = text[lang];
 
@@ -86,13 +86,14 @@ export function App() {
 
   function openEmail(id: string) {
     letGo();
-    setOpenId(id);
+    const item = home?.items.find((item) => item.id === id);
+    setOpenId(item?.category === "own" ? null : id); // there is no email about your own things. They only light up
     setPickedId(id);
 
-    // Make sure its day is in the calendar
-    const item = home?.items.find((item) => item.id === id);
+    // Make sure you can see its day in the calendar
     if (!home || !item) return;
-    setPage(pageOf(item.key_date, home.today));
+    if (!daysOn(page, home.today).includes(item.key_date))
+      setPage(pageOf(item.key_date, home.today));
     if (item.category !== pickedKind) setPickedKind(null);
   }
 
@@ -106,7 +107,7 @@ export function App() {
   }
 
   // The second click lets go of it
-  function pickKind(kind: Category) {
+  function pickKind(kind: Kind) {
     setPickedKind(kind === pickedKind ? null : kind);
     setPickedDay(null);
   }
