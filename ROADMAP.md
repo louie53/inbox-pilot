@@ -2,6 +2,7 @@
 
 从 Mail-Agent 的"阶段 3 · Python 版"接过来。每一步大约一两次就能做完；做完打勾，并在 PROGRESS.md 记一行。顺序可以改，改了就直接改这个文件。
 形态：先 Python 后端（终端跑通），之后加网页前端（以后可做成 PWA）；不做原生手机 app。
+12-25 改主意：手机 app 也做，用 React Native（Expo），放在 `mobile/`。先只有页面和假数据，不影响下面的顺序。
 
 - [x] 0. 项目骨架：uv + pytest + 假邮件
 - [x] 1. 骨架：LangGraph 的 agent + search_emails 工具调用，先接假邮件跑通
@@ -24,3 +25,7 @@
   - 12-24 改顺序：第 11 步网页前端做完后，先做第 9 步，按 9a → 9b → 9c
 - [ ] 10. 多模型：Qwen 优先，403 AllocationQuota.FreeTierOnly 降级 DeepSeek
 - [ ] 11. 网页前端（FastAPI + 网页聊天界面）
+- [ ] 12. 手机 app（`mobile/`，React Native + Expo），跟网页用同一个后端
+  - [ ] 12a. 页面先全搭好，用假数据：登录、晨报、日历、订阅、对话、设置、手机通知（写好了，等合并）
+  - [ ] 12b. 接第 11 步的 FastAPI。要哪些接口，都写在 `web/src/api.ts` 每个函数上面的 "Later:" 里
+  - [ ] 12c. 打包成自己的 app（Expo Go 只能用来试）：通知用自己的名字和图标，晨报由后端推送，iPhone 上也试
