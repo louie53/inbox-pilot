@@ -63,6 +63,9 @@
   --other-kind: light-dark(#6b6356, #c8bfb0);
   --other-tile: light-dark(#f1ede5, #342f28);
   --other-dot: light-dark(#8f8675, #aba191);
+  --own-kind: light-dark(#a0441a, #f4ab85);
+  --own-tile: light-dark(#fbf0e6, #2f231b);
+  --own-dot: light-dark(#dd7a34, #f0995c);
 
   /* Fades out at the top and the bottom, to show that there is more */
   --fade: linear-gradient(
@@ -285,6 +288,11 @@ button:focus-visible {
   --kind: var(--other-kind);
   --tile: var(--other-tile);
   --dot: var(--other-dot);
+}
+[data-category="own"] {
+  --kind: var(--own-kind);
+  --tile: var(--own-tile);
+  --dot: var(--own-dot);
 }
 
 /* ---------- The page: chat on the left, calendar on the right ---------- */
@@ -795,14 +803,7 @@ button:focus-visible {
   --size: 32px;
 }
 
-/* The past is not in the calendar */
-.arrow:disabled {
-  background: none;
-  color: var(--faint);
-  cursor: default;
-}
-
-/* What each color means, and how many there are in these five weeks. One row that scrolls sideways,
+/* What each color means, and how many there are in this month. One row that scrolls sideways,
    up to the edge of the card: a second row would push the days down */
 .tags {
   margin: 6px calc(-1 * var(--edge));
@@ -821,7 +822,7 @@ button:focus-visible {
   font-size: 13px;
 }
 
-/* None in these five weeks. It still works, because it also picks what is under "Later" */
+/* None in this month. It still works, because it also picks what is under "Later" */
 .tag.empty {
   background: none;
   color: var(--faint);
@@ -863,12 +864,8 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--hint);
+  color: var(--ink);
   font-size: 15px;
-}
-
-.day.past {
-  color: var(--faint);
 }
 
 /* A day with something on it: bold, with dots below, and you can click it */
@@ -884,8 +881,17 @@ button:focus-visible {
 
 .day-number {
   flex: none;
-  color: var(--ink);
   font-weight: 600;
+}
+
+/* Of the month before or after this one */
+.day.outside,
+.busy-day.outside .day-number {
+  color: var(--faint);
+}
+
+.busy-day.outside .dots {
+  opacity: 0.5;
 }
 
 .busy-day.lit .day-number {

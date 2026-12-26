@@ -1,14 +1,14 @@
 import { monthDay, weekday } from "../dates";
 import { details, isSoon, ofKind, signUpNote, weeksOf } from "../items";
 import { text, type Lang } from "../text";
-import type { Category, Home, Item } from "../types";
+import type { Home, Item, Kind } from "../types";
 import { LinkedButton, type Linked } from "./LinkedButton";
 import { Tile } from "./Tile";
 
 type Props = Linked & {
   home: Home;
   lang: Lang;
-  pickedKind: Category | null;
+  pickedKind: Kind | null;
   onOpen: (id: string) => void;
 };
 

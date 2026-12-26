@@ -1,6 +1,14 @@
 import { addDays, clock, daysBetween, mondayOf, monthDay } from "./dates";
 import { text, type Lang, type When } from "./text";
-import type { Category, Item } from "./types";
+import type { Category, Item, Kind } from "./types";
+
+// The kinds of email, in the order they are shown
+export const CATEGORIES: Category[] = [
+  "meetup",
+  "deal",
+  "subscription",
+  "other",
+];
 
 // This week and next week go in the brief, everything after that goes under "Later"
 export function isSoon(item: Item, today: string) {
@@ -22,9 +30,26 @@ export function details(item: Item, today: string, lang: Lang) {
     meetup: [item.time && clock(item.time, lang), item.location],
     deal: [item.amount, t.daysLeft(daysBetween(today, item.key_date))],
     subscription: [item.amount],
-    other: [],
+    other: [item.time && clock(item.time, lang)],
+    own: [
+      item.time ? clock(item.time, lang) : t.wholeDay,
+      item.repeat && t.repeats[item.repeat],
+    ],
   };
   return parts[item.category].filter(Boolean).join(t.comma);
+}
+
+const isSame = {
+  week: (first: string, day: string) => daysBetween(first, day) % 7 === 0,
+  month: (first: string, day: string) => first.slice(8) === day.slice(8), // both "31"
+  year: (first: string, day: string) => first.slice(5) === day.slice(5), // both "12-31"
+};
+
+// It happens on this day. What repeats has all its days after the next one too.
+// "month" skips a month without a 31st, the same as Google Calendar does
+export function happensOn({ key_date, repeat }: Item, day: string) {
+  if (!repeat) return day === key_date;
+  return day >= key_date && isSame[repeat](key_date, day);
 }
 
 // Sign-up can only end on this day if the day has not passed yet
@@ -34,12 +59,21 @@ export function signUpEndsOn(item: Item, day: string, today: string) {
 
 // Has a dot on this day in the calendar: it happens then, or its sign-up ends then
 export function isOn(item: Item, day: string, today: string) {
-  return item.key_date === day || signUpEndsOn(item, day, today);
+  return happensOn(item, day) || signUpEndsOn(item, day, today);
 }
 
 // Only the items of this kind. null means every kind
-export function ofKind(items: Item[], kind: Category | null) {
+export function ofKind(items: Item[], kind: Kind | null) {
   return items.filter((item) => kind === null || item.category === kind);
+}
+
+// What the brief is about: your own things, and only the kinds of email you want to hear about.
+// Nothing you muted
+export function forBrief(items: Item[], remind: Category[]) {
+  return items.filter(
+    ({ category, muted }) =>
+      category === "own" || (remind.includes(category) && !muted),
+  );
 }
 
 // 1 月 10 日前要报名, or null if there is no deadline or it has passed

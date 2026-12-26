@@ -1,36 +1,40 @@
-import { addDays, formatDay, mondayOf, monthDay, PAGE_DAYS } from "../dates";
-import { isOn, ofKind, signUpEndsOn } from "../items";
+import {
+  daysOn,
+  formatDay,
+  isSameMonth,
+  monthDay,
+  monthOn,
+  monthYear,
+} from "../dates";
+import { happensOn, isOn, ofKind, signUpEndsOn } from "../items";
 import { text, type Lang } from "../text";
-import type { Category, Home, Item } from "../types";
+import type { Home, Item, Kind } from "../types";
 import { Icon } from "./Icon";
 import { LinkedButton, type Linked } from "./LinkedButton";
 
 type Props = Linked & {
   home: Home;
   lang: Lang;
-  page: number; // 0 is now, 1 is the five weeks after that
+  page: number; // 0 is this month, 1 the next one, -1 the last one
   pickedDay: string | null;
   pickedId: string | null;
-  pickedKind: Category | null; // the calendar shows only this kind
+  pickedKind: Kind | null; // the calendar shows only this kind
   onPage: (page: number) => void;
   onPickDay: (day: string | null) => void; // null: let go of it
-  onPickKind: (kind: Category) => void;
+  onPickKind: (kind: Kind) => void;
 };
 
-const KINDS: Category[] = ["meetup", "deal", "subscription", "other"];
+const KINDS: Kind[] = ["meetup", "deal", "subscription", "other", "own"];
 
 export function Calendar(props: Props) {
   const { home, lang, page, pickedKind, onPage, onPickKind } = props;
   const { today, items } = home;
   const t = text[lang];
 
-  const monday = addDays(mondayOf(today), page * PAGE_DAYS);
-  const days = Array.from({ length: PAGE_DAYS }, (_, index) =>
-    addDays(monday, index),
-  );
-
-  const onThisPage = items.filter((item) =>
-    days.some((day) => isOn(item, day, today)),
+  const first = monthOn(page, today);
+  const days = daysOn(page, today);
+  const thisMonth = items.filter((item) =>
+    days.some((day) => isSameMonth(day, first) && isOn(item, day, today)),
   );
   // One tag for every kind there is. The picked one always stays, or you could not let go of it
   const kinds = KINDS.filter(
@@ -40,12 +44,8 @@ export function Calendar(props: Props) {
   return (
     <section className="calendar">
       <div className="calendar-head">
-        <h2 aria-live="polite">
-          {page === 0
-            ? t.calendar
-            : `${monthDay(days[0], lang)} – ${monthDay(days[PAGE_DAYS - 1], lang)}`}
-        </h2>
-        {page > 0 && (
+        <h2 aria-live="polite">{monthYear(first, lang)}</h2>
+        {page !== 0 && (
           <button
             type="button"
             className="text-button"
@@ -57,8 +57,7 @@ export function Calendar(props: Props) {
         <button
           type="button"
           className="pill round arrow"
-          aria-label={t.weeksBack}
-          disabled={page === 0}
+          aria-label={t.monthBack}
           onClick={() => onPage(page - 1)}
         >
           <Icon name="back" size={17} />
@@ -66,7 +65,7 @@ export function Calendar(props: Props) {
         <button
           type="button"
           className="pill round arrow"
-          aria-label={t.weeksOn}
+          aria-label={t.monthOn}
           onClick={() => onPage(page + 1)}
         >
           <Icon name="next" size={17} />
@@ -75,7 +74,7 @@ export function Calendar(props: Props) {
 
       <div className="tags" role="group" aria-label={t.tagsHint}>
         {kinds.map((kind) => {
-          const count = ofKind(onThisPage, kind).length;
+          const count = ofKind(thisMonth, kind).length;
           const picked = kind === pickedKind;
           return (
             <button
@@ -103,6 +102,7 @@ export function Calendar(props: Props) {
             key={day}
             {...props}
             day={day}
+            outside={!isSameMonth(day, first)}
             items={ofKind(items, pickedKind)}
           />
         ))}
@@ -113,6 +113,7 @@ export function Calendar(props: Props) {
 
 function Day({
   day,
+  outside,
   items,
   home,
   lang,
@@ -121,20 +122,21 @@ function Day({
   pickedId,
   onPoint,
   onPickDay,
-}: Props & { day: string; items: Item[] }) {
+}: Props & { day: string; outside: boolean; items: Item[] }) {
   const { today } = home;
   const current = day === today ? "date" : undefined; // marks today
-  // The 1st also shows its month: 1/1
-  const number = day.endsWith("-01")
-    ? formatDay(day, lang, { month: "numeric", day: "numeric" })
-    : Number(day.slice(8));
+  // Where the next month starts, the 1st also shows its month: 1/1
+  const number =
+    outside && day.endsWith("-01")
+      ? formatDay(day, lang, { month: "numeric", day: "numeric" })
+      : Number(day.slice(8));
 
-  const events = items.filter((item) => item.key_date === day);
+  const events = items.filter((item) => happensOn(item, day));
   const signUps = items.filter((item) => signUpEndsOn(item, day, today));
 
   if (events.length + signUps.length === 0) {
     return (
-      <span className={day < today ? "day past" : "day"} aria-current={current}>
+      <span className={outside ? "day outside" : "day"} aria-current={current}>
         {number}
       </span>
     );
@@ -151,7 +153,7 @@ function Day({
   ];
   return (
     <LinkedButton
-      className="busy-day"
+      className={outside ? "busy-day outside" : "busy-day"}
       ids={[...events, ...signUps].map((item) => item.id)}
       lit={lit}
       onPoint={onPoint}

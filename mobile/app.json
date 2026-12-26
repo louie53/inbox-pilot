@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Inbox Pilot",
+    "slug": "inbox-pilot",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#c65220",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": ["expo-localization", "expo-sqlite"],
+    "experiments": {
+      "reactCompiler": true
+    }
+  }
+}
