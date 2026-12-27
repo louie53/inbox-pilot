@@ -12,10 +12,15 @@ dependencies = [
     "google-api-python-client>=2.204.1",
     "pydantic>=2.14.4",
     "beautifulsoup4>=4.15.0",
+    "fastapi>=0.168.5",
+    "uvicorn>=0.58.0",
 ]
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "httpx2>=2.18.1",
+    "pytest>=8",
+]
 
 [build-system]
 requires = ["hatchling"]
