@@ -23,6 +23,26 @@ def upcoming_meetups(emails, labels, today):
     return sorted(result, key=lambda r: r["date"])
 
 
+def upcoming_items(emails, labels, today):
+    result = []
+    for email in emails:
+        label = labels.get(email["id"])
+        if label is None: continue
+        if label.category == "other": continue
+        if label.key_date is None or label.key_date < today: continue
+        mail = {
+            "id": email["id"],
+            "title": email["subject"],
+            "category": label.category,
+            "key_date": label.key_date,
+            "signup_deadline": label.signup_deadline,
+            "location": label.location,
+            "amount": label.amount
+        }
+        result.append(mail)
+    return sorted(result, key=lambda r: r["key_date"])
+
+
 if __name__ == "__main__":
     service = get_service()
     llm = get_llm()
