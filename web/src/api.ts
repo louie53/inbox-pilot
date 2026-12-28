@@ -46,8 +46,8 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   return response.json();
 }
 
-// What the backend does not give yet. As soon as it does, its own value is used
-const NOT_YET = {
+// What the backend does not give yet. As soon as it does, its own values are used
+const ITEM_NOT_YET = {
   time: null,
   repeat: null,
   reminder: null,
@@ -55,10 +55,19 @@ const NOT_YET = {
   muted: false,
   closed: false,
 };
+const EMAIL_NOT_YET = {
+  time: null,
+  quotes: {
+    key_date: null,
+    signup_deadline: null,
+    location: null,
+    amount: null,
+  },
+};
 
 async function requestHome(path: string, options?: RequestInit): Promise<Home> {
   const home = await request<Home>(path, options);
-  const items = home.items.map((item) => ({ ...NOT_YET, ...item }));
+  const items = home.items.map((item) => ({ ...ITEM_NOT_YET, ...item }));
   return { ...home, items };
 }
 
@@ -70,9 +79,12 @@ export async function getHome(): Promise<Home> {
   return withKept(checked ? fakeHomeAfterCheck : fakeHome);
 }
 
-// Later: GET /api/emails/{id}. Until the backend has it, the card says that it could not open the email
+// GET /api/emails/{id}
 export async function getEmail(id: string): Promise<Email> {
-  if (backend !== null) return request(`/api/emails/${encodeURIComponent(id)}`);
+  if (backend !== null) {
+    const email = await request<Email>(`/api/emails/${encodeURIComponent(id)}`);
+    return { ...EMAIL_NOT_YET, ...email };
+  }
   return corrected(fakeEmails[id]);
 }
 

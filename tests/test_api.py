@@ -79,6 +79,44 @@ def test_home_before_the_first_check(client):
     assert home["checked_count"] == 0
 
 
+@pytest.fixture
+def two_emails(client, tmp_path):
+    # What an earlier check saved
+    emails = [
+        {"id": "a", "from": "sale@shop.example", "date": "2026-12-21T09:00:00", "subject": "Winter sale", "body": "Half price"},
+        {"id": "b", "from": "info@meetup.example", "date": "2026-12-20T09:00:00", "subject": "Rust Auckland", "body": "See you on Monday"},
+    ]
+    labels = {
+        "a": EmailLabel(category="deal", key_date="2026-12-31", amount="50% off"),
+        "b": EmailLabel(category="meetup", key_date="2026-12-28", location="GridAKL"),
+    }
+    save_results({"emails": emails, "labels": labels}, tmp_path / "saved.json")
+    return emails
+
+
+def test_one_email_has_everything_from_the_email_itself(client, two_emails):
+    answer = client.get("/api/emails/b").json()
+
+    for key, value in two_emails[1].items():
+        assert answer[key] == value
+
+
+def test_one_email_has_what_the_model_found_too(client, two_emails):
+    answer = client.get("/api/emails/b").json()
+
+    assert answer["category"] == "meetup"
+    assert answer["key_date"] == "2026-12-28"
+    assert answer["signup_deadline"] is None
+    assert answer["location"] == "GridAKL"
+    assert answer["amount"] is None
+    assert answer["title"] == "Rust Auckland"  # the subject for now, a short title comes later
+
+
+def test_an_email_that_is_not_there_is_a_404(client, two_emails):
+    assert client.get("/api/emails/a").status_code == 200
+    assert client.get("/api/emails/nope").status_code == 404
+
+
 class FakeLLM:
     """Says that every email is an event on 28 December. It counts how often it was asked"""
 
