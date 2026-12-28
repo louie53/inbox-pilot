@@ -37,8 +37,8 @@ class EmailLabel(BaseModel):
         if value is None: return None
         value = value.strip()
         try:
-            date.fromisoformat(value)
-            return value
+            value_date = date.fromisoformat(value).isoformat()
+            return value_date
         except ValueError:
             return None
 

@@ -137,6 +137,15 @@ def test_label_accepts_an_explicit_none_signup_deadline():
     assert EmailLabel(category="meetup", signup_deadline=None).signup_deadline is None
 
 
+def test_label_writes_a_date_without_dashes_the_usual_way():
+    # Python reads "20261228" as a date too. But later on the dates are compared as text,
+    # so they all have to look the same
+    label = EmailLabel(category="meetup", key_date="20261228", signup_deadline="20261226")
+
+    assert label.key_date == "2026-12-28"
+    assert label.signup_deadline == "2026-12-26"
+
+
 def test_classify_email_explains_the_signup_deadline_to_the_model():
     # 字段加了还不够，提示词里也要告诉模型这一项填什么
     llm = FakeLLM(EmailLabel(category="meetup"))
