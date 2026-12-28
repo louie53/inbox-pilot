@@ -1,18 +1,24 @@
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from inbox_pilot import api
 from inbox_pilot.api import app, get_saved, get_today
 from inbox_pilot.classify import EmailLabel
+from inbox_pilot.llm import get_llm
+from inbox_pilot.store import save_results
+from inbox_pilot.tools import EMAILS_PATH
 
 TODAY = "2026-12-23"
 
 
 @pytest.fixture
-def client():
+def client(monkeypatch, tmp_path):
     # The real date changes every day, so the tests put a fixed one in its place
     app.dependency_overrides[get_today] = lambda: TODAY
+    # The real file has real emails in it, so the tests use one in an empty folder
+    monkeypatch.setattr(api, "SAVED_PATH", tmp_path / "saved.json")
     yield TestClient(app)  # calls the app directly, no server has to run
     app.dependency_overrides.clear()
 
@@ -24,7 +30,7 @@ def test_home_says_which_day_it_is(client):
     assert response.json()["today"] == TODAY
 
 
-def test_home_has_an_empty_list_for_now(client):
+def test_home_has_an_empty_list_when_nothing_is_saved_yet(client):
     assert client.get("/api/home").json()["items"] == []
 
 
@@ -46,5 +52,114 @@ def test_home_lists_what_is_coming_up(client):
     assert items[0]["title"] == "Rust Auckland"
 
 
+def test_home_reads_what_was_saved(client, tmp_path):
+    email = {"id": "a", "from": "info@meetup.example", "date": "2026-12-20T09:00:00", "subject": "Rust Auckland", "body": ""}
+    label = EmailLabel(category="meetup", key_date="2026-12-24")
+    save_results({"emails": [email], "labels": {"a": label}}, tmp_path / "saved.json")
+
+    items = client.get("/api/home").json()["items"]
+
+    assert [item["id"] for item in items] == ["a"]
+
+
+def test_home_says_when_the_last_check_was(client):
+    saved = {"emails": [], "labels": {}, "checked_at": "2026-12-23T08:00:00", "checked_count": 30}
+    app.dependency_overrides[get_saved] = lambda: saved
+
+    home = client.get("/api/home").json()
+
+    assert home["checked_at"] == "2026-12-23T08:00:00"
+    assert home["checked_count"] == 30
+
+
+def test_home_before_the_first_check(client):
+    home = client.get("/api/home").json()
+
+    assert home["checked_at"] is None  # so the page can say that there was no check yet
+    assert home["checked_count"] == 0
+
+
+class FakeLLM:
+    """Says that every email is an event on 28 December. It counts how often it was asked"""
+
+    def __init__(self):
+        self.asked = 0
+
+    def with_structured_output(self, schema, **kwargs):
+        return self
+
+    def invoke(self, messages):
+        self.asked += 1
+        return EmailLabel(category="meetup", key_date="2026-12-28")
+
+
+@pytest.fixture
+def llm(client):
+    # There is one email in the inbox, and the model answers without the internet
+    email = {"id": "a", "from": "info@meetup.example", "date": "2026-12-20T09:00:00", "subject": "Rust Auckland", "body": ""}
+    fake = FakeLLM()
+    app.dependency_overrides[api.get_inbox] = lambda: [email]
+    app.dependency_overrides[get_llm] = lambda: fake
+    return fake
+
+
+def test_check_answers_with_the_new_list(client, llm):
+    answer = client.post("/api/check").json()
+
+    assert answer["today"] == TODAY
+    assert [item["id"] for item in answer["items"]] == ["a"]
+
+
+def test_check_saves_what_it_found(client, llm):
+    client.post("/api/check")
+
+    # The next time the page opens, it only has to read the file
+    assert [item["id"] for item in client.get("/api/home").json()["items"]] == ["a"]
+
+
+def test_a_second_check_does_not_ask_about_the_same_email_again(client, llm):
+    client.post("/api/check")
+    client.post("/api/check")
+
+    assert llm.asked == 1
+
+
+def test_check_keeps_when_it_was_and_how_many_emails_it_read(client, llm, tmp_path):
+    app.dependency_overrides[api.get_now] = lambda: "2026-12-23T18:44:00"
+    # Saved some weeks ago, so it is not in the inbox of this check, and does not count
+    old = {"id": "old", "from": "sale@shop.example", "date": "2026-11-01T09:00:00", "subject": "Spring sale", "body": ""}
+    save_results({"emails": [old], "labels": {"old": EmailLabel(category="other")}}, tmp_path / "saved.json")
+
+    answer = client.post("/api/check").json()
+
+    assert answer["checked_at"] == "2026-12-23T18:44:00"
+    assert answer["checked_count"] == 1
+    assert client.get("/api/home").json() == answer  # both are in the file too
+
+
+def test_get_inbox_asks_gmail_for_the_last_30_days(monkeypatch):
+    def fetch(service, n=30, q=None):
+        return [service, n, q]
+
+    monkeypatch.setattr(api, "get_service", lambda: "gmail")
+    monkeypatch.setattr(api, "fetch_recent_emails", fetch)
+
+    assert api.get_inbox() == ["gmail", 100, "newer_than:30d"]  # 100 emails at most
+
+
+def test_the_saved_file_stays_out_of_git():
+    # It will have real emails in it, so it has to be the one that .gitignore names: data/saved.json
+    assert api.SAVED_PATH == EMAILS_PATH.with_name("saved.json")
+
+
 def test_get_today_gives_the_real_date():
     assert get_today() == date.today().isoformat()
+
+
+def test_get_now_gives_the_real_time():
+    before = datetime.now().replace(microsecond=0)
+
+    now = api.get_now()
+
+    assert len(now) == len("2026-12-23T18:44:00")  # the shape that the page expects, without parts of a second
+    assert before <= datetime.fromisoformat(now) <= datetime.now()
