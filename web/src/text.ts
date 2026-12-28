@@ -13,6 +13,7 @@ const EN_WEEKS = {
 
 const zh = {
   comma: "，",
+  goHome: "Inbox Pilot，回首页",
   switchLang: "Switch to English",
   toNight: "换成夜间",
   toDay: "换成白天",
@@ -261,6 +262,7 @@ const zh = {
 // Same type as zh, so a missing line breaks the build
 const en: typeof zh = {
   comma: ", ",
+  goHome: "Inbox Pilot home",
   switchLang: "切换到中文",
   toNight: "Switch to night",
   toDay: "Switch to day",

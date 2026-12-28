@@ -132,6 +132,17 @@ export function App() {
     setOpenId(null);
   }
 
+  // The logo: a new chat, the calendar back to this month, and everything at the top again
+  function goHome() {
+    newChat();
+    setTab("brief");
+    setPickedKind(null);
+    setPage(0);
+    loadHome(); // it may be a new day by now
+    for (const part of document.querySelectorAll(".brief, .later, .side-body"))
+      part.scrollTo({ top: 0 });
+  }
+
   function askAbout(email: Email) {
     setAbout({ id: email.id, title: email.title });
     // On a narrow screen the card covers the input, and the input is in the first part
@@ -145,7 +156,12 @@ export function App() {
       className={chatting ? "page chatting" : "page"}
       data-tab={home ? tab : "brief"}
     >
-      <Header lang={lang} onHome={setHome} onLang={changeLang} />
+      <Header
+        lang={lang}
+        onLogo={goHome}
+        onHome={setHome}
+        onLang={changeLang}
+      />
 
       <main className="main">
         {home ? (

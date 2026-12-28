@@ -231,6 +231,7 @@ button:focus-visible {
 }
 
 /* A finger can also hit the space around these */
+.logo::after,
 .pill::after,
 .text-button::after {
   content: "";
@@ -316,6 +317,14 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.logo {
+  position: relative;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: inherit; /* the same as in the rest of the row */
 }
 
 .logo-mark {
@@ -1188,6 +1197,7 @@ button:focus-visible {
 
 /* Not for fingers: after a tap these would stay on until the next tap */
 @media (hover: hover) {
+  .logo:hover .logo-mark,
   .pill:enabled:hover {
     filter: brightness(1.06);
   }
@@ -1201,7 +1211,7 @@ button:focus-visible {
   }
 }
 
-:is(.pill, .bar, .row, .ahead):active {
+:is(.logo, .pill, .bar, .row, .ahead):active {
   filter: brightness(0.95);
 }
 

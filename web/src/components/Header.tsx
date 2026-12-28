@@ -7,11 +7,12 @@ import { Icon } from "./Icon";
 
 type Props = {
   lang: Lang;
-  onHome: (home: Home) => void;
+  onLogo: () => void;
+  onHome: (home: Home) => void; // the new brief, after a check
   onLang: (lang: Lang) => void;
 };
 
-export function Header({ lang, onHome, onLang }: Props) {
+export function Header({ lang, onLogo, onHome, onLang }: Props) {
   const [checking, setChecking] = useState(false);
   const [failed, setFailed] = useState(false);
   const { dark, switchLook } = useLook();
@@ -32,10 +33,17 @@ export function Header({ lang, onHome, onLang }: Props) {
 
   return (
     <header className="top">
-      <span className="logo-mark">
-        <Icon name="plane" size={21} />
-      </span>
-      <span className="logo-name">Inbox Pilot</span>
+      <button
+        type="button"
+        className="logo"
+        aria-label={t.goHome}
+        onClick={onLogo}
+      >
+        <span className="logo-mark">
+          <Icon name="plane" size={21} />
+        </span>
+        <span className="logo-name">Inbox Pilot</span>
+      </button>
 
       <button
         type="button"
