@@ -24,6 +24,7 @@ const zh = {
   checkFailed: "没成，再试一次",
   lastCheck: (time: string) => `上次 ${time}`,
   checkedCount: (count: number) => `，看了 ${count} 封`,
+  neverChecked: "还没检查过邮件",
 
   // Morning brief
   greetings: {
@@ -270,6 +271,7 @@ const en: typeof zh = {
   checkFailed: "Failed, try again",
   lastCheck: (time) => `Checked ${time}`,
   checkedCount: (count) => `, ${count} emails`,
+  neverChecked: "Not checked yet",
 
   greetings: {
     morning: "Good morning, ",

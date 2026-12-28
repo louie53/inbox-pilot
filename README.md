@@ -15,6 +15,8 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY
 | 聊天（假邮件） | `uv run python -m inbox_pilot` |
 | 聊天（真 Gmail，只读） | `EMAIL_SOURCE=gmail uv run python -m inbox_pilot` |
 | 看接下来的活动（真 Gmail，只读） | `uv run python -m inbox_pilot.remind` |
+| 网页，先开后端（真 Gmail，只读） | `uv run uvicorn inbox_pilot.api:app` |
+| 网页，再另开一个终端开页面 | `cd web && npm install && npm run dev`，打开 http://localhost:5173 |
 | 跑分类评测 | `uv run python -m inbox_pilot.evaluate` |
 
 真 Gmail 要先把 Google OAuth 的 `credentials.json` 放到项目根目录，第一次运行会弹浏览器授权。

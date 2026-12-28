@@ -1,6 +1,6 @@
 import { addDays, clock, daysBetween, mondayOf, monthDay } from "./dates";
 import { text, type Lang, type When } from "./text";
-import type { Category, Item, Kind } from "./types";
+import type { Category, Home, Item, Kind } from "./types";
 
 // The kinds of email, in the order they are shown
 export const CATEGORIES: Category[] = [
@@ -74,6 +74,18 @@ export function forBrief(items: Item[], remind: Category[]) {
     ({ category, muted }) =>
       category === "own" || (remind.includes(category) && !muted),
   );
+}
+
+// 上次 08:00，看了 30 封. With the day too if it was not today
+export function lastCheck(home: Home, lang: Lang) {
+  const t = text[lang];
+  if (home.checked_at === null) return t.neverChecked;
+  const [day, time] = home.checked_at.split("T");
+  const when =
+    day === home.today
+      ? clock(time, lang)
+      : `${monthDay(day, lang)} ${clock(time, lang)}`;
+  return t.lastCheck(when) + t.checkedCount(home.checked_count);
 }
 
 // 1 月 10 日前要报名, or null if there is no deadline or it has passed

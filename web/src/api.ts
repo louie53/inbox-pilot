@@ -27,23 +27,56 @@ import type {
   Profile,
 } from "./types";
 
-// The page gets all its data from these functions, so connecting the backend only changes this file.
-// They return fake data for now. Keep the return types the same and nothing else has to change.
+// The web page and the phone app get all their data from these functions, so connecting the backend only changes this file.
+// Keep the return types the same and nothing else has to change.
 // Throw an error when a request fails: the page catches it and shows a message.
+
+// The web page says where the backend is when it starts (main.tsx).
+// The app does not do that yet, so it still gets the fake data
+let backend: string | null = null;
+
+export function connect(address: string) {
+  backend = address;
+}
+
+// fetch only fails when there is no answer at all. An answer like 404 or 500 is an error for us too
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(backend + path, options);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
+}
+
+// What the backend does not give yet. As soon as it does, its own value is used
+const NOT_YET = {
+  time: null,
+  repeat: null,
+  reminder: null,
+  in_calendar: false,
+  muted: false,
+  closed: false,
+};
+
+async function requestHome(path: string, options?: RequestInit): Promise<Home> {
+  const home = await request<Home>(path, options);
+  const items = home.items.map((item) => ({ ...NOT_YET, ...item }));
+  return { ...home, items };
+}
 
 let checked = false; // the fake backend has more after a check
 
-// Later: GET /api/home
+// GET /api/home
 export async function getHome(): Promise<Home> {
+  if (backend !== null) return requestHome("/api/home");
   return withKept(checked ? fakeHomeAfterCheck : fakeHome);
 }
 
-// Later: GET /api/emails/{id}
+// Later: GET /api/emails/{id}. Until the backend has it, the card says that it could not open the email
 export async function getEmail(id: string): Promise<Email> {
+  if (backend !== null) return request(`/api/emails/${encodeURIComponent(id)}`);
   return corrected(fakeEmails[id]);
 }
 
-// Later: POST /api/ask with { question, thread_id, email_id }
+// Later: POST /api/ask with { question, thread_id, email_id }. Until the backend has it, the chat says that it failed
 // threadId stays the same during one chat, so the backend can remember it.
 // emailId is null unless the question is about one email.
 export async function askQuestion(
@@ -51,15 +84,27 @@ export async function askQuestion(
   threadId: string,
   emailId: string | null,
 ): Promise<Answer> {
+  if (backend !== null) {
+    return request("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question,
+        thread_id: threadId,
+        email_id: emailId,
+      }),
+    });
+  }
   await fakeWait(700);
   const answer = fakeAnswer(question);
   keepAnswer(threadId, { question, answer });
   return withKinds(answer);
 }
 
-// Later: POST /api/check. It reads and sorts new mail (about half a minute), then returns the same as getHome.
-// If Google does not let it in any more, it fails, and the profile says gmail_connected: false
+// POST /api/check. It reads and sorts new mail, then returns the same as getHome. The first time takes a minute or two.
+// If Google does not let it in any more, it fails. Later the profile then says gmail_connected: false
 export async function checkNewEmails(): Promise<Home> {
+  if (backend !== null) return requestHome("/api/check", { method: "POST" });
   await fakeWait(1500);
   if (!kept().profile.gmail_connected) throw new Error("Gmail is lost");
   checked = true;
