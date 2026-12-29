@@ -66,6 +66,7 @@ const zh = {
   // Calendar
   monthBack: "上个月",
   monthOn: "下个月",
+  pickADay: "点一天，看看那天有什么",
   toToday: "今天",
   tagsHint: "只看一类",
   tags: {
@@ -314,6 +315,7 @@ const en: typeof zh = {
 
   monthBack: "Previous month",
   monthOn: "Next month",
+  pickADay: "Pick a day to see what is on",
   toToday: "Today",
   tagsHint: "Show one kind",
   // Plural, unlike the names in kinds

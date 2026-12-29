@@ -5,6 +5,7 @@ import {
   monthDay,
   monthOn,
   monthYear,
+  weekday,
 } from "../dates";
 import { happensOn, isOn, ofKind, signUpEndsOn } from "../items";
 import { text, type Lang } from "../text";
@@ -107,6 +108,7 @@ export function Calendar(props: Props) {
           />
         ))}
       </div>
+      <PickedDay {...props} />
     </section>
   );
 }
@@ -133,14 +135,7 @@ function Day({
 
   const events = items.filter((item) => happensOn(item, day));
   const signUps = items.filter((item) => signUpEndsOn(item, day, today));
-
-  if (events.length + signUps.length === 0) {
-    return (
-      <span className={outside ? "day outside" : "day"} aria-current={current}>
-        {number}
-      </span>
-    );
-  }
+  const busy = events.length + signUps.length > 0;
 
   // This day was clicked, or something that happens on it
   const picked =
@@ -153,11 +148,13 @@ function Day({
   ];
   return (
     <LinkedButton
-      className={outside ? "busy-day outside" : "busy-day"}
+      className={`day ${busy ? "busy" : "free"} ${outside ? "outside" : ""}`}
       ids={[...events, ...signUps].map((item) => item.id)}
       lit={lit}
       onPoint={onPoint}
       onClick={() => onPickDay(picked ? null : day)}
+      // The Tab key skips the empty days, or it takes 30 of them to get past the calendar
+      tabIndex={busy ? 0 : -1}
       aria-label={[monthDay(day, lang), ...names].join(text[lang].comma)}
       aria-pressed={picked}
       aria-current={current}
@@ -176,5 +173,29 @@ function Day({
         ))}
       </span>
     </LinkedButton>
+  );
+}
+
+// The line at the bottom: how much there is on the day you clicked.
+// It is always there, so the list below does not move when you click a day
+function PickedDay({ home, lang, pickedDay }: Props) {
+  const { today, items } = home;
+  const t = text[lang];
+  // Of every kind, also when the calendar shows only one
+  const count = items.filter(
+    (item) => pickedDay && isOn(item, pickedDay, today),
+  ).length;
+
+  return (
+    <p className="picked-day" role="status">
+      {pickedDay ? (
+        <>
+          <b>{t.today(monthDay(pickedDay, lang), weekday(pickedDay, lang))}</b>
+          {pickedDay < today ? t.over : t.onDay(count)}
+        </>
+      ) : (
+        t.pickADay
+      )}
+    </p>
   );
 }
