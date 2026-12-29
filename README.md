@@ -15,9 +15,16 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 
 | 聊天（假邮件） | `uv run python -m inbox_pilot` |
 | 聊天（真 Gmail，只读） | `EMAIL_SOURCE=gmail uv run python -m inbox_pilot` |
 | 看接下来的活动（真 Gmail，只读） | `uv run python -m inbox_pilot.remind` |
-| 网页，先开后端（真 Gmail，只读） | `uv run uvicorn inbox_pilot.api:app` |
-| 网页，再另开一个终端开页面 | `cd web && npm install && npm run dev`，打开 http://localhost:5173 |
 | 跑分类评测 | `uv run python -m inbox_pilot.evaluate` |
+
+### 网页和手机 app
+每样单独开一个终端：
+
+| 开什么 | 命令 | 然后 |
+|---|---|---|
+| 后端（真 Gmail，只读） | `uv run uvicorn inbox_pilot.api:app` | 先开着，网页要用它 |
+| 网页 | `cd web && npm install && npm run dev` | 打开 http://localhost:5173 |
+| 手机 app（还是假数据，不用开后端） | `cd mobile && npm install && npm start` | 手机装 Expo Go 扫二维码，要在同一个 Wi-Fi |
 
 真 Gmail 要先把 Google OAuth 的 `credentials.json` 放到项目根目录，第一次运行会弹浏览器授权。
 
