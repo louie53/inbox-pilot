@@ -10,11 +10,10 @@ from inbox_pilot.remind import upcoming_items
 from inbox_pilot.store import load_results, save_results
 from uuid import uuid4
 from inbox_pilot.classify import PROMPT_VERSION
-from inbox_pilot.events import log_event
+from inbox_pilot.events import EVENTS_PATH, log_event
 from inbox_pilot.llm import UsageLogger, get_llm
 
 SAVED_PATH = Path(__file__).resolve().parents[2] / "data" / "saved.json"
-EVENTS_PATH = SAVED_PATH.with_name("events.jsonl")
 
 
 def check_key(x_api_key: str | None = Header(default=None)):
