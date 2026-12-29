@@ -6,11 +6,15 @@ from fastapi import FastAPI, Depends, HTTPException, Header
 
 from inbox_pilot.check import add_new_emails
 from inbox_pilot.gmail_fetch import fetch_recent_emails, get_service
-from inbox_pilot.llm import get_llm
 from inbox_pilot.remind import upcoming_items
 from inbox_pilot.store import load_results, save_results
+from uuid import uuid4
+from inbox_pilot.classify import PROMPT_VERSION
+from inbox_pilot.events import log_event
+from inbox_pilot.llm import UsageLogger, get_llm
 
 SAVED_PATH = Path(__file__).resolve().parents[2] / "data" / "saved.json"
+EVENTS_PATH = SAVED_PATH.with_name("events.jsonl")
 
 
 def check_key(x_api_key: str | None = Header(default=None)):
@@ -57,10 +61,14 @@ def check_inbox(
         llm=Depends(get_llm),
         now=Depends(get_now),
 ):
+    request_id = str(uuid4())
+    llm.callbacks = [UsageLogger(EVENTS_PATH, request_id)]
+    log_event(EVENTS_PATH, "request_started", request_id, prompt_version=PROMPT_VERSION)
     saved = add_new_emails(saved, emails, llm)
     saved["checked_at"] = now
     saved["checked_count"] = len(emails)
     save_results(saved, SAVED_PATH)
+    log_event(EVENTS_PATH, "request_finished", request_id)
     return get_home(today, saved)
 
 

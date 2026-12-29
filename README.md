@@ -32,6 +32,8 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 
 
 只在家里的 Wi-Fi 用：现在是 HTTP，没有加密。网页别加 `--host`，它会替所有人带上密钥。
 
+看接口：后端开着的时候，打开 http://localhost:8000/docs 。点「Try it out」能直接试，`x-api-key` 那格填 `.env` 里的 `API_KEY`。
+
 真 Gmail 要先把 Google OAuth 的 `credentials.json` 放到项目根目录，第一次运行会弹浏览器授权。
 
 ## 分类评测

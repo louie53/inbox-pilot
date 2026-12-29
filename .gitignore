@@ -12,5 +12,7 @@ token.json
 data/eval_*.json
 # The emails of the last check and their labels. They are real too, so they stay on this computer
 data/saved.json
+# What happened during a check and how many tokens it took. Written on this computer, for this computer
+data/events.jsonl
 node_modules/
 dist/
