@@ -2,10 +2,13 @@ from datetime import date, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+from langchain_core.messages import AIMessage
 
-from inbox_pilot import api
+from inbox_pilot import api, classify
 from inbox_pilot.api import app, get_saved, get_today
 from inbox_pilot.classify import EmailLabel
+from inbox_pilot.events import read_events
 from inbox_pilot.llm import get_llm
 from inbox_pilot.store import save_results
 from inbox_pilot.tools import EMAILS_PATH
@@ -20,6 +23,8 @@ def client(monkeypatch, tmp_path):
     app.dependency_overrides[get_today] = lambda: TODAY
     # The real file has real emails in it, so the tests use one in an empty folder
     monkeypatch.setattr(api, "SAVED_PATH", tmp_path / "saved.json")
+    # A check of the tests may not end up in the real log either
+    monkeypatch.setattr(api, "EVENTS_PATH", tmp_path / "events.jsonl")
     monkeypatch.setenv("API_KEY", KEY)  # not the real one from .env
     # Calls the app directly, no server has to run. It sends the key along, like the page and the phone do
     yield TestClient(app, headers={"X-API-Key": KEY})
@@ -176,6 +181,55 @@ def test_check_keeps_when_it_was_and_how_many_emails_it_read(client, llm, tmp_pa
     assert answer["checked_at"] == "2026-12-23T18:44:00"
     assert answer["checked_count"] == 1
     assert client.get("/api/home").json() == answer  # both are in the file too
+
+
+def test_a_check_logs_when_it_starts_and_when_it_is_done(client, llm, tmp_path):
+    client.post("/api/check")
+
+    events = read_events(tmp_path / "events.jsonl")
+    assert [event["name"] for event in events] == ["request_started", "request_finished"]
+    assert events[0]["request_id"] == events[1]["request_id"]
+    assert events[0]["prompt_version"] == classify.PROMPT_VERSION  # to compare, after you change the prompt
+
+
+def test_every_check_has_a_request_id_of_its_own(client, llm, tmp_path):
+    client.post("/api/check")
+    client.post("/api/check")
+
+    events = read_events(tmp_path / "events.jsonl")
+    assert len(events) == 4
+    assert len({event["request_id"] for event in events}) == 2
+
+
+class FakeChatModel(GenericFakeChatModel):
+    """A model from LangChain with made-up answers. A listener hears it like the real one (no internet)"""
+
+    def with_structured_output(self, schema, **kwargs):
+        return self | (lambda answer: schema.model_validate_json(answer.content))
+
+
+def test_a_check_logs_every_time_it_asks_the_model(client, tmp_path):
+    emails = [
+        {"id": email_id, "from": "info@meetup.example", "date": "2026-12-20T09:00:00", "subject": "Rust Auckland", "body": ""}
+        for email_id in ["a", "b", "c"]
+    ]
+    answers = [
+        AIMessage(
+            '{"category": "meetup", "key_date": "2026-12-28"}',
+            response_metadata={"model_name": "qwen-test"},
+            usage_metadata={"input_tokens": tokens, "output_tokens": 40, "total_tokens": tokens + 40, "input_token_details": {}},
+        )
+        for tokens in [700, 800, 900]
+    ]
+    app.dependency_overrides[api.get_inbox] = lambda: emails
+    app.dependency_overrides[get_llm] = lambda: FakeChatModel(messages=iter(answers))
+
+    client.post("/api/check")
+
+    events = read_events(tmp_path / "events.jsonl")
+    assert [event["name"] for event in events] == ["request_started", "llm_call", "llm_call", "llm_call", "request_finished"]
+    assert sorted(event["input_tokens"] for event in events[1:4]) == [700, 800, 900]
+    assert len({event["request_id"] for event in events}) == 1  # all of it belongs to the same check
 
 
 def test_get_inbox_asks_gmail_for_the_last_30_days(monkeypatch):
