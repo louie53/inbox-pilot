@@ -40,7 +40,7 @@ export type OwnEvent = Pick<
 
 export type Home = {
   today: string; // the backend decides the date, not the browser
-  checked_at: string; // "2026-12-24T08:00:00"
+  checked_at: string | null; // "2026-12-24T08:00:00", or null before the first check
   checked_count: number; // how many emails that check read
   items: Item[]; // not over yet, earliest first
 };

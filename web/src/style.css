@@ -231,6 +231,7 @@ button:focus-visible {
 }
 
 /* A finger can also hit the space around these */
+.logo::after,
 .pill::after,
 .text-button::after {
   content: "";
@@ -316,6 +317,14 @@ button:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.logo {
+  position: relative;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  gap: inherit; /* the same as in the rest of the row */
 }
 
 .logo-mark {
@@ -856,20 +865,7 @@ button:focus-visible {
   justify-items: center;
 }
 
-.day,
-.day-number {
-  width: 32px;
-  height: 32px;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink);
-  font-size: 15px;
-}
-
-/* A day with something on it: bold, with dots below, and you can click it */
-.busy-day {
+.day {
   width: 100%;
   max-width: 44px;
   border-radius: 14px;
@@ -881,30 +877,40 @@ button:focus-visible {
 
 .day-number {
   flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+/* Something is on: bold, with dots below */
+.day.busy .day-number {
   font-weight: 600;
 }
 
 /* Of the month before or after this one */
-.day.outside,
-.busy-day.outside .day-number {
+.day.outside .day-number {
   color: var(--faint);
 }
 
-.busy-day.outside .dots {
+.day.outside .dots {
   opacity: 0.5;
 }
 
-.busy-day.lit .day-number {
+.day.lit .day-number {
   background: var(--lit);
 }
 
 /* This day was clicked, or something that happens on it */
-.busy-day[aria-pressed="true"] .day-number {
+.day[aria-pressed="true"] .day-number {
   box-shadow: inset 0 0 0 2px var(--lit-line);
 }
 
-.day[aria-current="date"],
-.busy-day[aria-current="date"] .day-number {
+.day[aria-current="date"] .day-number {
   background: var(--ink);
   color: var(--paper);
   font-weight: 600;
@@ -924,6 +930,21 @@ button:focus-visible {
 /* Only three dots fit under a day */
 .dots .dot:nth-child(n + 4) {
   display: none;
+}
+
+/* What is on the day you clicked */
+.picked-day {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+.picked-day b {
+  color: var(--ink);
 }
 
 /* 10px wider on both sides, so the words in it are in line with the calendar.
@@ -1188,8 +1209,13 @@ button:focus-visible {
 
 /* Not for fingers: after a tap these would stay on until the next tap */
 @media (hover: hover) {
+  .logo:hover .logo-mark,
   .pill:enabled:hover {
     filter: brightness(1.06);
+  }
+
+  .day.free:not([aria-current]):hover .day-number {
+    background: var(--pill);
   }
 
   .text-button:hover,
@@ -1201,7 +1227,7 @@ button:focus-visible {
   }
 }
 
-:is(.pill, .bar, .row, .ahead):active {
+:is(.logo, .pill, .bar, .row, .ahead):active {
   filter: brightness(0.95);
 }
 
@@ -1557,7 +1583,6 @@ button:focus-visible {
     grid-auto-rows: 46px;
   }
 
-  .day,
   .day-number {
     font-size: 16px;
   }

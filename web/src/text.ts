@@ -13,6 +13,7 @@ const EN_WEEKS = {
 
 const zh = {
   comma: "，",
+  goHome: "Inbox Pilot，回首页",
   switchLang: "Switch to English",
   toNight: "换成夜间",
   toDay: "换成白天",
@@ -24,6 +25,7 @@ const zh = {
   checkFailed: "没成，再试一次",
   lastCheck: (time: string) => `上次 ${time}`,
   checkedCount: (count: number) => `，看了 ${count} 封`,
+  neverChecked: "还没检查过邮件",
 
   // Morning brief
   greetings: {
@@ -64,6 +66,7 @@ const zh = {
   // Calendar
   monthBack: "上个月",
   monthOn: "下个月",
+  pickADay: "点一天，看看那天有什么",
   toToday: "今天",
   tagsHint: "只看一类",
   tags: {
@@ -260,6 +263,7 @@ const zh = {
 // Same type as zh, so a missing line breaks the build
 const en: typeof zh = {
   comma: ", ",
+  goHome: "Inbox Pilot home",
   switchLang: "切换到中文",
   toNight: "Switch to night",
   toDay: "Switch to day",
@@ -270,6 +274,7 @@ const en: typeof zh = {
   checkFailed: "Failed, try again",
   lastCheck: (time) => `Checked ${time}`,
   checkedCount: (count) => `, ${count} emails`,
+  neverChecked: "Not checked yet",
 
   greetings: {
     morning: "Good morning, ",
@@ -310,6 +315,7 @@ const en: typeof zh = {
 
   monthBack: "Previous month",
   monthOn: "Next month",
+  pickADay: "Pick a day to see what is on",
   toToday: "Today",
   tagsHint: "Show one kind",
   // Plural, unlike the names in kinds

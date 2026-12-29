@@ -10,5 +10,7 @@ credentials.json
 token.json
 # 分类评测用的真实邮件和标注，只留在本机
 data/eval_*.json
+# The emails of the last check and their labels. They are real too, so they stay on this computer
+data/saved.json
 node_modules/
 dist/

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { clock, formatDay, monthDay, partOfDay, weekday } from "@web/dates";
-import { details, isSoon, signUpNote, weeksOf } from "@web/items";
+import { formatDay, monthDay, partOfDay, weekday } from "@web/dates";
+import { details, isSoon, lastCheck, signUpNote, weeksOf } from "@web/items";
 import { text, type Lang } from "@web/text";
 import type { Home, Item } from "@web/types";
 import { useSide } from "../side";
@@ -52,8 +52,7 @@ export function Brief(props: Props) {
             {t.today(monthDay(today, lang), weekday(today, lang))}
           </Words>
           <Words style={[styles.metaWords, { color: colors.soft }]}>
-            {t.lastCheck(checkedAt(home, lang))}
-            {t.checkedCount(home.checked_count)}
+            {lastCheck(home, lang)}
           </Words>
         </View>
 
@@ -132,14 +131,6 @@ function Thing({ item, today, lang, low, lit, onOpen }: ThingProps) {
       onPress={() => onOpen(item.id)}
     />
   );
-}
-
-// 08:00, or 12 月 23 日 08:00 if it was not today
-function checkedAt({ today, checked_at }: Home, lang: Lang) {
-  const [day, time] = checked_at.split("T");
-  return day === today
-    ? clock(time, lang)
-    : `${monthDay(day, lang)} ${clock(time, lang)}`;
 }
 
 // Chinese leaves out the month when it is this month: 28 日, but 1 月 2 日
