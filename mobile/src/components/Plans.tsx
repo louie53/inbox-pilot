@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
-import { getPlans } from "@web/api";
+import { getPlans, isConnected } from "@web/api";
 import { monthDay } from "@web/dates";
 import { text, type Lang } from "@web/text";
 import type { Home, Plan } from "@web/types";
@@ -45,7 +45,10 @@ export function Plans({ lang, home, pull, onOpen }: Props) {
     return <Message words={t.plansFailed} lang={lang} onRetry={load} />;
   }
   if (!plans) return <Message words={t.loading} lang={lang} />;
-  if (plans.length === 0) return <Message words={t.noPlans} lang={lang} />;
+  if (plans.length === 0) {
+    const words = isConnected() ? t.plansNotYet : t.noPlans;
+    return <Message words={words} lang={lang} />;
+  }
 
   const perMonth = sum(plans.filter((plan) => plan.every === "month"));
   const perYear = sum(plans.filter((plan) => plan.every === "year"));

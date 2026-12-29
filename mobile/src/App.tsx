@@ -5,6 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { deleteAccount, getProfile, saveProfile, signOut } from "@web/api";
 import { text, type Lang } from "@web/text";
 import type { Home, Profile } from "@web/types";
+import { forgetKey, useConnection } from "./backend";
 import { Appear } from "./components/Appear";
 import { FirstRead } from "./components/FirstRead";
 import { Main } from "./components/Main";
@@ -23,11 +24,13 @@ export function App() {
   // Really everything is drawn again in the other colors, and that takes a moment.
   // So first you see that your tap in the settings worked, and the colors come right after it
   const isDark = useDeferredValue(dark);
+  const connection = useConnection();
   return (
     <SafeAreaProvider>
       <ColorsContext value={isDark ? night : day}>
         <StatusBar style={isDark ? "light" : "dark"} />
-        <Page look={look} onLook={changeLook} />
+        {/* After a scan React starts the page from scratch, so nothing is left of the emails before */}
+        <Page key={connection} look={look} onLook={changeLook} />
       </ColorsContext>
     </SafeAreaProvider>
   );
@@ -121,11 +124,12 @@ function Page({ look, onLook }: PageProps) {
     ]);
   }
 
-  // Sign out, or also delete everything
+  // Sign out, or also delete everything. Either way this phone cannot get in any more
   async function leave(how: () => Promise<void>) {
     clearTimeout(saving.current); // or it could still save something after that
     try {
       await how();
+      await forgetKey();
       planNotifications([], lang);
       setProfile(null);
     } catch (error) {

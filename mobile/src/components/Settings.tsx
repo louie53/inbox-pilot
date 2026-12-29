@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { isConnected } from "@web/api";
 import { CATEGORIES } from "@web/items";
 import { text, type Lang } from "@web/text";
 import type { Category, Profile } from "@web/types";
@@ -57,6 +58,7 @@ export function Settings(props: Props) {
   const colors = useColors();
   const t = text[lang];
   const hint = [styles.hint, { color: colors.soft }];
+  const connected = isConnected(); // to the backend. It does not know your address yet, and cannot delete anything
 
   function toggleKind(kind: Category) {
     const { remind } = profile;
@@ -135,12 +137,14 @@ export function Settings(props: Props) {
                   value={profile.name}
                   onChangeText={(name) => onChange({ name })}
                 />
-                <Words
-                  numberOfLines={1}
-                  style={{ color: colors.soft, fontSize: 14 }}
-                >
-                  {profile.email}
-                </Words>
+                {profile.email !== "" && (
+                  <Words
+                    numberOfLines={1}
+                    style={{ color: colors.soft, fontSize: 14 }}
+                  >
+                    {profile.email}
+                  </Words>
+                )}
               </View>
             </View>
             <View style={styles.about}>
@@ -235,13 +239,15 @@ export function Settings(props: Props) {
                   )}
                 </View>
                 {/* On a line of its own, so a long address also fits */}
-                <Words style={{ color: colors.hint, fontSize: 14 }}>
-                  {profile.email}
-                </Words>
+                {profile.email !== "" && (
+                  <Words style={{ color: colors.hint, fontSize: 14 }}>
+                    {profile.email}
+                  </Words>
+                )}
               </View>
             </View>
             {/* The fake Gmail never disconnects by itself. __DEV__ is false in the app that people install */}
-            {__DEV__ && profile.gmail_connected && (
+            {__DEV__ && !connected && profile.gmail_connected && (
               <Action
                 words="假装断开，看看样子（只有开发时有）"
                 onPress={() => onChange({ gmail_connected: false })}
@@ -261,15 +267,22 @@ export function Settings(props: Props) {
             <Action
               words={t.signOut}
               onPress={() =>
-                leave(t.signOut, t.signOutHint, t.signOut, props.onSignOut)
+                leave(
+                  t.signOut,
+                  connected ? t.forgetKeyHint : t.signOutHint,
+                  t.signOut,
+                  props.onSignOut,
+                )
               }
             />
-            <Action
-              words={t.deleteAll}
-              onPress={() =>
-                leave(t.deleteAll, t.deleteAllHint, t.delete, props.onDelete)
-              }
-            />
+            {!connected && (
+              <Action
+                words={t.deleteAll}
+                onPress={() =>
+                  leave(t.deleteAll, t.deleteAllHint, t.delete, props.onDelete)
+                }
+              />
+            )}
           </Card>
 
           <Heading style={styles.heading}>{t.aboutApp}</Heading>

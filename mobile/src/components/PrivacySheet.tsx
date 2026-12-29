@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { isConnected } from "@web/api";
 import { text, type Lang } from "@web/text";
 import { useColors } from "../theme";
 import { Card } from "./Card";
@@ -23,7 +24,9 @@ export function PrivacySheet({ lang, onClose }: Props) {
           { backgroundColor: colors.ahead, borderColor: colors.aheadLine },
         ]}
       >
-        <Words style={styles.words}>{t.privacyNow}</Words>
+        <Words style={styles.words}>
+          {isConnected() ? t.privacyReal : t.privacyNow}
+        </Words>
       </View>
       <Card>
         {t.privacyParts.map(([title, words]) => (

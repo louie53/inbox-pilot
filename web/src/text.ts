@@ -116,6 +116,7 @@ const zh = {
   // The page with the chat
   askHello: "想问什么？",
   askHint: "答案来自你的邮件，点开能看原文。",
+  askNotYet: "聊天还没接上后端，现在问了也没有回答。",
   closeChat: "回到主页",
 
   // What you put in the calendar yourself
@@ -207,6 +208,7 @@ const zh = {
   account: "账号",
   signOut: "退出登录",
   signOutHint: "这台手机不再收到晨报。设置和对话都留着，下次登录还在。",
+  forgetKeyHint: "这台手机会忘掉密钥。想再连上，就再扫一次电脑上的码。",
   deleteAll: "断开 Gmail，删掉所有数据",
   deleteAllHint: "不再读你的邮件。晨报、对话和设置都会删掉，找不回来。",
   notSaved: "没存上，可能是后端没开。",
@@ -218,6 +220,8 @@ const zh = {
   privacy: "隐私",
   privacyNow:
     "现在还在开发，里面的邮件都是编的：没有读你的 Gmail，也没有发给谁。",
+  privacyReal:
+    "现在还在开发，下面写的是做完以后的样子。现在：读到的邮件存在你自己的电脑上，内容会发给千问来分类，还不能在手机上删。",
   privacyParts: [
     [
       "看什么",
@@ -242,6 +246,7 @@ const zh = {
   renews: "自动扣",
   ends: "到期",
   noPlans: "邮件里还没找到订阅",
+  plansNotYet: "这一页还没接上后端，续费先看晨报和日程。",
   plansFailed: "订阅没拿到，可能是后端没开",
 
   // Welcome
@@ -364,6 +369,7 @@ const en: typeof zh = {
 
   askHello: "What do you want to know?",
   askHint: "Answers come from your email, and you can open the originals.",
+  askNotYet: "The chat is not connected yet, so you will not get an answer.",
   closeChat: "Back",
 
   tapADay: "Tap a day to add something",
@@ -452,6 +458,8 @@ const en: typeof zh = {
   signOut: "Sign out",
   signOutHint:
     "This phone gets no more briefs. Your settings and chats are still there when you sign in again.",
+  forgetKeyHint:
+    "This phone forgets the key. To come back, scan the code on your computer again.",
   deleteAll: "Disconnect Gmail and delete everything",
   deleteAllHint:
     "It can no longer read your email. The brief, your chats and your settings are deleted, and you cannot get them back.",
@@ -463,6 +471,8 @@ const en: typeof zh = {
   privacy: "Privacy",
   privacyNow:
     "This is still being built, and the emails in it are made up. It does not read your Gmail yet, and sends nothing to anyone.",
+  privacyReal:
+    "This is still being built, and below is how it will be. For now, the emails it reads are kept on your own computer, their words go to Qwen to be sorted, and you cannot delete them from the phone.",
   privacyParts: [
     [
       "What it reads",
@@ -492,6 +502,8 @@ const en: typeof zh = {
   renews: "Renews",
   ends: "Ends",
   noPlans: "No subscriptions in your email yet",
+  plansNotYet:
+    "Not connected yet. Your renewals are in the brief and the calendar.",
   plansFailed: "No subscriptions yet. Is the backend running?",
 
   welcome: "Reads your email every morning, and tells you only what matters.",
