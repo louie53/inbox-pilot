@@ -162,7 +162,7 @@ export function Menu(props: Props) {
         >
           <Avatar profile={profile} size={38} />
           <Words numberOfLines={1} style={styles.myName}>
-            {profile.name || profile.email}
+            {profile.name || profile.email || t.settings}
           </Words>
           <Icon name="gear" size={21} color={colors.hint} />
         </Pressable>

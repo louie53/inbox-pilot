@@ -16,7 +16,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       }
     },
-    "plugins": ["expo-localization", "expo-sqlite"],
+    "plugins": ["expo-localization", "expo-sqlite", "expo-secure-store"],
     "experiments": {
       "reactCompiler": true
     }

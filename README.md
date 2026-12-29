@@ -24,7 +24,13 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 
 |---|---|---|
 | 后端（真 Gmail，只读） | `uv run uvicorn inbox_pilot.api:app` | 先开着，网页要用它 |
 | 网页 | `cd web && npm install && npm run dev` | 打开 http://localhost:5173 |
-| 手机 app（还是假数据，不用开后端） | `cd mobile && npm install && npm start` | 手机装 Expo Go 扫二维码，要在同一个 Wi-Fi |
+| 手机 app（先是假数据） | `cd mobile && npm install && npm start` | 手机装 Expo Go 扫二维码，要在同一个 Wi-Fi |
+
+手机上换成真邮件：
+1. 后端改用 `uv run uvicorn inbox_pilot.api:app --host 0.0.0.0` 开，手机才连得到它。
+2. `npm start` 开着，另开一个终端，在 `mobile/` 里运行 `npm run connect`，再用 Expo Go 扫它显示的码。手机会存下密钥，扫一次就行。
+
+只在家里的 Wi-Fi 用：现在是 HTTP，没有加密。网页别加 `--host`，它会替所有人带上密钥。
 
 看接口：后端开着的时候，打开 http://localhost:8000/docs 。点「Try it out」能直接试，`x-api-key` 那格填 `.env` 里的 `API_KEY`。
 
