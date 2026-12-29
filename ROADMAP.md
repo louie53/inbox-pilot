@@ -49,7 +49,7 @@
     - [ ] app 带上密钥，换成真的数据
   - [ ] 12c. 打包成自己的 app（Expo Go 只能用来试）：通知用自己的名字和图标，晨报由后端推送，iPhone 上也试
 - [ ] 13. 记下每次问模型，算出花了多少钱（小课 12-22 和 12-21 的两个动手）
-  - [ ] 13a. `events.py`：`log_event` 往文件里加一行，`read_events` 读回来，同一个 `event_id` 只算一次
-  - [ ] 13b. `cost.py`：`compute_cost` 按 token 数和单价算钱，用整数算，不用小数
+  - [x] 13a. `events.py`：`log_event` 往文件里加一行，`read_events` 读回来，同一个 `event_id` 只算一次
+  - [x] 13b. `cost.py`：`compute_cost` 按 token 数和单价算钱，用整数算，不用小数
   - [ ] 13c. 接进「检查新邮件」：每问一次模型记一条，就能看到一次检查花了多少
   - 12-29 改顺序：加完锁，先做这一步
