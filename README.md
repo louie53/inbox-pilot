@@ -26,6 +26,8 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 
 | 网页 | `cd web && npm install && npm run dev` | 打开 http://localhost:5173 |
 | 手机 app（还是假数据，不用开后端） | `cd mobile && npm install && npm start` | 手机装 Expo Go 扫二维码，要在同一个 Wi-Fi |
 
+看接口：后端开着的时候，打开 http://localhost:8000/docs 。点「Try it out」能直接试，`x-api-key` 那格填 `.env` 里的 `API_KEY`。
+
 真 Gmail 要先把 Google OAuth 的 `credentials.json` 放到项目根目录，第一次运行会弹浏览器授权。
 
 ## 分类评测
