@@ -31,17 +31,36 @@ import type {
 // Keep the return types the same and nothing else has to change.
 // Throw an error when a request fails: the page catches it and shows a message.
 
-// The web page says where the backend is when it starts (main.tsx).
-// The app does not do that yet, so it still gets the fake data
+// Where the backend is, and the key it asks for. Without an address you get the fake data.
+// The web page says it when it starts (main.tsx), without a key: Vite adds that, so the browser never sees it.
+// The app says it after you scanned the code on your computer (mobile/src/backend.ts). Before that it is a demo
 let backend: string | null = null;
+let backendKey: string | null = null;
 
-export function connect(address: string) {
+export function connect(address: string, key: string | null = null) {
   backend = address;
+  backendKey = key;
+}
+
+export function disconnect() {
+  backend = null;
+  backendKey = null;
+  lastHome = null;
+}
+
+// The backend cannot do everything yet. The app leaves out what would be made up
+export function isConnected() {
+  return backend !== null;
 }
 
 // fetch only fails when there is no answer at all. An answer like 404 or 500 is an error for us too
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(backend + path, options);
+  const headers = new Headers(options?.headers);
+  if (backendKey) headers.set("X-API-Key", backendKey);
+  // A phone can be too far away from your computer, and by itself it waits minutes for an answer.
+  // To read something never takes long. A POST can: the AI has to think
+  const signal = options ? undefined : AbortSignal.timeout(10_000);
+  const response = await fetch(backend + path, { signal, ...options, headers });
   if (!response.ok) throw new Error(`${path}: ${response.status}`);
   return response.json();
 }
@@ -65,10 +84,19 @@ const EMAIL_NOT_YET = {
   },
 };
 
+let lastHome: Home | null = null; // the last one from the backend
+
+// Your own events and choices are only on this device so far, so they go in here
 async function requestHome(path: string, options?: RequestInit): Promise<Home> {
   const home = await request<Home>(path, options);
   const items = home.items.map((item) => ({ ...ITEM_NOT_YET, ...item }));
-  return { ...home, items };
+  lastHome = { ...home, items };
+  return withKept(lastHome);
+}
+
+// After you change your own events. The backend does not know them yet, so there is no need to ask it again
+async function homeAgain(): Promise<Home> {
+  return isConnected() && lastHome ? withKept(lastHome) : getHome();
 }
 
 let checked = false; // the fake backend has more after a check
@@ -83,7 +111,7 @@ export async function getHome(): Promise<Home> {
 export async function getEmail(id: string): Promise<Email> {
   if (backend !== null) {
     const email = await request<Email>(`/api/emails/${encodeURIComponent(id)}`);
-    return { ...EMAIL_NOT_YET, ...email };
+    return corrected({ ...EMAIL_NOT_YET, ...email });
   }
   return corrected(fakeEmails[id]);
 }
@@ -127,7 +155,7 @@ export async function checkNewEmails(): Promise<Home> {
 
 // Later: GET /api/chats. Newest first
 export async function getChats(): Promise<ChatInfo[]> {
-  return kept().chats;
+  return isConnected() ? [] : kept().chats;
 }
 
 // Later: GET /api/chats/{id}
@@ -162,7 +190,7 @@ export async function saveCategory(
   id: string,
   category: Category,
 ): Promise<Email> {
-  await fakeWait(700);
+  if (!isConnected()) await fakeWait(700);
   keep({ categories: { ...kept().categories, [id]: category } });
   return getEmail(id);
 }
@@ -173,17 +201,18 @@ export async function saveEvent(event: OwnEvent): Promise<Home> {
   const id = event.id ?? `own-${Date.now()}`;
   const others = kept().events.filter((other) => other.id !== id);
   keep({ events: [...others, { ...event, id }] });
-  return getHome();
+  return homeAgain();
 }
 
 // Later: DELETE /api/events/{id}. Returns the same as getHome too
 export async function deleteEvent(id: string): Promise<Home> {
   keep({ events: kept().events.filter((event) => event.id !== id) });
-  return getHome();
+  return homeAgain();
 }
 
 // Later: GET /api/plans. The next payment comes first
 export async function getPlans(): Promise<Plan[]> {
+  if (isConnected()) return [];
   const plans = checked ? fakePlansAfterCheck : fakePlans;
   const { categories } = kept();
   return plans.filter(
@@ -191,9 +220,20 @@ export async function getPlans(): Promise<Plan[]> {
   );
 }
 
-// Later: GET /api/profile. null until you sign in
+// Later: GET /api/profile. null until you sign in, and the key is as good as that.
+// The backend does not say yet who you are, so then there is no address, and only a name if you gave one
 export async function getProfile(): Promise<Profile | null> {
   const { signed_in, profile } = kept();
+  if (isConnected()) {
+    const name = profile.name === empty.profile.name ? "" : profile.name;
+    return {
+      ...profile,
+      name,
+      email: "",
+      gmail_connected: true,
+      is_new: false,
+    };
+  }
   return signed_in ? profile : null;
 }
 
@@ -214,7 +254,9 @@ export async function readFirstEmails(
 
 // Later: PUT /api/profile. The backend does not take over email and gmail_connected, only signing in changes them
 export async function saveProfile(profile: Profile): Promise<void> {
-  keep({ profile });
+  if (!isConnected()) return keep({ profile });
+  const { email, gmail_connected, is_new } = kept().profile; // these belong to the demo
+  keep({ profile: { ...profile, email, gmail_connected, is_new } });
 }
 
 // Later: opens Google's own page. You pick an account there, and allow the backend to read its email.

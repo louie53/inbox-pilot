@@ -12,7 +12,7 @@ import {
   type TextInputInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { askQuestion } from "@web/api";
+import { askQuestion, isConnected } from "@web/api";
 import { text, type Lang } from "@web/text";
 import type { Category } from "@web/types";
 import { useSide } from "../side";
@@ -242,9 +242,10 @@ export function Chat(props: Props) {
                   {t.askHello}
                 </Words>
                 <Words style={[styles.hint, { color: colors.soft }]}>
-                  {t.askHint}
+                  {isConnected() ? t.askNotYet : t.askHint}
                 </Words>
-                {t.examples.map((example) => (
+                {/* They are about the made-up emails */}
+                {(isConnected() ? [] : t.examples).map((example) => (
                   <Pill
                     key={example}
                     size={38}

@@ -11,7 +11,7 @@ import {
   type TextInstance,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getEmail } from "@web/api";
+import { getEmail, isConnected } from "@web/api";
 import { clock, monthDay, weekday } from "@web/dates";
 import { text, type Lang } from "@web/text";
 import type { Category, Choice, Email, Field, Item } from "@web/types";
@@ -84,6 +84,11 @@ export function EmailCard(props: Props) {
       setNotSaved(true);
     }
   }
+
+  // The backend puts nothing in Google Calendar yet. So with your real email, do not say that it is in there
+  const shownChoices = choices.filter(
+    ([choice]) => choice !== "in_calendar" || !isConnected(),
+  );
 
   // [["key_date", "When"], ["location", "Where"], ...]
   const facts = email
@@ -229,7 +234,7 @@ export function EmailCard(props: Props) {
 
               {item && (
                 <View style={styles.choices}>
-                  {choices.map(([choice, icon]) => {
+                  {shownChoices.map(([choice, icon]) => {
                     const on = item[choice];
                     const color = on ? colors.link : colors.hint;
                     return (
