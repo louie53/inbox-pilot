@@ -6,7 +6,7 @@ Python + LangGraph 版；TypeScript 版见 [louie53/Mail-Agent](https://github.c
 ## 跑起来
 ```bash
 uv sync
-cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY
+cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 API_KEY
 ```
 
 | 做什么 | 命令 |

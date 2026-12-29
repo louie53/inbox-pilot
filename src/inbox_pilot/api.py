@@ -1,7 +1,8 @@
+import os
 from datetime import date, datetime
 from pathlib import Path
 
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Header
 
 from inbox_pilot.check import add_new_emails
 from inbox_pilot.gmail_fetch import fetch_recent_emails, get_service
@@ -10,7 +11,15 @@ from inbox_pilot.remind import upcoming_items
 from inbox_pilot.store import load_results, save_results
 
 SAVED_PATH = Path(__file__).resolve().parents[2] / "data" / "saved.json"
-app = FastAPI()
+
+
+def check_key(x_api_key: str | None = Header(default=None)):
+    key = os.environ.get("API_KEY")
+    if not key or x_api_key != key:
+        raise HTTPException(401, detail="API key required")
+
+
+app = FastAPI(dependencies=[Depends(check_key)])
 
 
 def get_today() -> str:

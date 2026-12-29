@@ -11,6 +11,7 @@ from inbox_pilot.store import save_results
 from inbox_pilot.tools import EMAILS_PATH
 
 TODAY = "2026-12-23"
+KEY = "a-key-for-the-tests"
 
 
 @pytest.fixture
@@ -19,7 +20,9 @@ def client(monkeypatch, tmp_path):
     app.dependency_overrides[get_today] = lambda: TODAY
     # The real file has real emails in it, so the tests use one in an empty folder
     monkeypatch.setattr(api, "SAVED_PATH", tmp_path / "saved.json")
-    yield TestClient(app)  # calls the app directly, no server has to run
+    monkeypatch.setenv("API_KEY", KEY)  # not the real one from .env
+    # Calls the app directly, no server has to run. It sends the key along, like the page and the phone do
+    yield TestClient(app, headers={"X-API-Key": KEY})
     app.dependency_overrides.clear()
 
 
@@ -201,3 +204,52 @@ def test_get_now_gives_the_real_time():
 
     assert len(now) == len("2026-12-23T18:44:00")  # the shape that the page expects, without parts of a second
     assert before <= datetime.fromisoformat(now) <= datetime.now()
+
+
+# Every endpoint there is, so a new one gets these tests by itself
+ENDPOINTS = [
+    (method, route.path.replace("{email_id}", "a"))
+    for route in app.routes
+    if route.path.startswith("/api/")
+    for method in route.methods
+]
+
+
+@pytest.fixture
+def stranger(client, two_emails, llm):
+    # Somebody else on the Wi-Fi: they can reach the backend, but they do not have the key
+    return TestClient(app, raise_server_exceptions=False)
+
+
+@pytest.mark.parametrize("method, path", ENDPOINTS)
+def test_nothing_comes_out_without_the_key(stranger, method, path):
+    response = stranger.request(method, path)
+
+    assert response.status_code == 401
+    assert "shop.example" not in response.text
+
+
+@pytest.mark.parametrize("method, path", ENDPOINTS)
+def test_a_wrong_key_does_not_work_either(stranger, method, path):
+    assert stranger.request(method, path, headers={"X-API-Key": "wrong"}).status_code == 401
+
+
+def test_a_check_without_the_key_does_not_even_read_the_mail(stranger):
+    read = []
+    app.dependency_overrides[api.get_inbox] = lambda: read.append("gmail") or []
+
+    stranger.post("/api/check")
+
+    assert read == []
+
+
+@pytest.mark.parametrize("in_env", [None, ""])
+def test_nobody_gets_in_when_env_has_no_key(stranger, monkeypatch, in_env):
+    # Forgot to fill in .env? Then the door has to stay shut, not open for everybody
+    if in_env is None:
+        monkeypatch.delenv("API_KEY")
+    else:
+        monkeypatch.setenv("API_KEY", in_env)
+
+    assert stranger.get("/api/home").status_code != 200
+    assert stranger.get("/api/home", headers={"X-API-Key": ""}).status_code != 200
