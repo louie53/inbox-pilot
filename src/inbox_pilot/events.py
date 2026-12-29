@@ -1,6 +1,9 @@
 import json
 from datetime import datetime
+from pathlib import Path
 from uuid import uuid4
+
+EVENTS_PATH = Path(__file__).resolve().parents[2] / "data" / "events.jsonl"
 
 
 def log_event(path, name, request_id, **props):

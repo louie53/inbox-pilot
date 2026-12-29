@@ -16,6 +16,7 @@ cp .env.example .env   # 填上千问的 DASHSCOPE_API_KEY，和自己生成的 
 | 聊天（真 Gmail，只读） | `EMAIL_SOURCE=gmail uv run python -m inbox_pilot` |
 | 看接下来的活动（真 Gmail，只读） | `uv run python -m inbox_pilot.remind` |
 | 跑分类评测 | `uv run python -m inbox_pilot.evaluate` |
+| 看每次检查花了多少钱 | `uv run python -m inbox_pilot.cost` |
 
 ### 网页和手机 app
 每样单独开一个终端：
