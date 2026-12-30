@@ -69,7 +69,7 @@ def test_a_model_without_a_price_is_an_error():
         check_cost([make_call("r_1", model="new")], "r_1", PRICES)
 
 
-def test_main_prints_when_every_check_was_and_what_it_cost(monkeypatch, tmp_path, capsys):
+def test_main_prints_what_every_check_and_every_question_cost(monkeypatch, tmp_path, capsys):
     events = [
         {"name": "request_started", "request_id": "r_1", "ts": "2026-12-29T23:33:16+13:00"},
         {**make_call("r_1"), "ts": "2026-12-29T23:33:20+13:00"},
@@ -78,8 +78,8 @@ def test_main_prints_when_every_check_was_and_what_it_cost(monkeypatch, tmp_path
         # Nothing new, so it cost nothing
         {"name": "request_started", "request_id": "r_2", "ts": "2026-12-30T08:00:01+13:00"},
         {"name": "request_finished", "request_id": "r_2", "ts": "2026-12-30T08:00:02+13:00"},
-        # This one broke halfway, but it did cost money
-        {"name": "request_started", "request_id": "r_3", "ts": "2026-12-30T09:15:01+13:00"},
+        # A question in the chat. It broke halfway, but it did cost money
+        {"name": "request_started", "request_id": "r_3", "ts": "2026-12-30T09:15:01+13:00", "kind": "ask"},
         {**make_call("r_3"), "ts": "2026-12-30T09:15:05+13:00"},
     ]
     lines = [json.dumps({"event_id": f"ev_{number}", **event}) for number, event in enumerate(events)]
@@ -90,12 +90,13 @@ def test_main_prints_when_every_check_was_and_what_it_cost(monkeypatch, tmp_path
     cost.main()
 
     *checks, total = capsys.readouterr().out.splitlines()
-    assert len(checks) == 3  # one line for every check
-    for line, day, time, price in zip(
+    assert len(checks) == 3  # one line for each
+    for line, day, time, kind, price in zip(
         checks,
         ["2026-12-29", "2026-12-30", "2026-12-30"],
         ["23:33", "08:00", "09:15"],
+        ["check", "check", "ask"],  # a check does not say what it is, and the old ones never will
         ["¥0.0360", "¥0.0000", "¥0.0180"],
     ):
-        assert day in line and time in line and price in line
+        assert day in line and time in line and kind in line and price in line
     assert "0.054" in total  # and at the end all of them together

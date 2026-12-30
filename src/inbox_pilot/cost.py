@@ -1,9 +1,9 @@
 from inbox_pilot.events import read_events, EVENTS_PATH
 
-# What a million tokens cost, in millionths of a yuan: 10_000_000 is ¥10. Beijing, looked up on 2026-12-29
+# What a million tokens cost, in millionths of a yuan: 10_000_000 is ¥10 and 500_000 is ¥0.5
+# From the model's own page in the Bailian console (Beijing), 2026-12-30
 PRICES = {
-    # The price page only says that the cache is cheaper, not how much. So for now it counts as new input
-    "qwen4-max": {"input": 10_000_000, "cache_read": 10_000_000, "output": 30_000_000},
+    "qwen4-max": {"input": 10_000_000, "cache_read": 500_000, "output": 30_000_000},
 }
 
 
@@ -36,7 +36,7 @@ def main():
             request_id = event["request_id"]
             cost = check_cost(events, request_id, PRICES)
             total_cost += cost
-            print(event["ts"][:16], f"¥{cost / 1_000_000:.4f}")
+            print(event["ts"][:16], event.get("kind", "check"), f"¥{cost / 1_000_000:.4f}")
     print(f"total cost ¥{total_cost / 1_000_000:.4f}")
 
 
