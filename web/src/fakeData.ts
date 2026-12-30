@@ -381,14 +381,15 @@ function toSource({ id, category, subject }: Email): Source {
 
 // The questions are the examples in text.ts
 const fakeAnswers: Record<string, Answer> = {
-  "Rust 聚会讲什么？": {
-    answer: "讲怎么用 Rust 写命令行小工具，新手也能听懂。",
-    sources: [rust].map(toSource),
-  },
-  "What is the Rust meetup about?": {
+  "最近有什么活动？": {
     answer:
-      "Building a small command line tool in Rust. Beginners are welcome.",
-    sources: [rust].map(toSource),
+      "有四个：\n12 月 28 日周一，Rust 聚会，在 GridAKL\n1 月 6 日周三，AI Agents Night，在线上\n1 月 14 日周四，开源贡献日，在市中心图书馆\n1 月 20 日周三，Cloud Native #32",
+    sources: [rust, agents, source, cloud].map(toSource),
+  },
+  "What events are coming up?": {
+    answer:
+      "There are four:\nMonday 28 December, the Rust meetup at GridAKL\nWednesday 6 January, AI Agents Night, online\nThursday 14 January, the open source day (开源贡献日)\nWednesday 20 January, Cloud Native #32",
+    sources: [rust, agents, source, cloud].map(toSource),
   },
   "哪些活动要提前报名？": {
     answer:

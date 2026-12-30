@@ -116,7 +116,7 @@ export async function getEmail(id: string): Promise<Email> {
   return corrected(fakeEmails[id]);
 }
 
-// Later: POST /api/ask with { question, thread_id, email_id }. Until the backend has it, the chat says that it failed
+// POST /api/ask. The answer comes with the emails it used
 // threadId stays the same during one chat, so the backend can remember it.
 // emailId is null unless the question is about one email.
 export async function askQuestion(
