@@ -50,14 +50,36 @@ def search_emails_tool(
         before: str | None = None,
         limit: int = 10,
 ) -> list[dict]:
-    """按关键词和日期范围搜索用户的邮件，按日期从新到旧返回。
+    """按关键词和日期范围搜索用户的邮件，按日期从新到旧返回。body 只给正文的前 200 个字，想看全文用 read_email_tool。
 
     query：关键词，多个词用空格分开，任一命中即可；留空表示不按关键词过滤。
+    只按字面找，中文词找不到英文邮件，所以中文和英文的说法都写上，比如 活动 event meetup。
     after / before：日期，格式 YYYY-MM-DD，含当天；不限就不传。
     limit：最多返回几封，默认 10，最多 20。
     """
     emails = _emails if _emails is not None else load_emails()
-    return search_emails(emails, query=query, after=after, before=before, limit=limit)
+    res = search_emails(emails, query=query, after=after, before=before, limit=limit)
+    previews = []
+    for email in res:
+        preview = {
+            **email,
+            "body": email["body"][:200]
+        }
+        previews.append(preview)
+    return previews
+
+
+@tool
+def read_email_tool(email_id: str) -> dict | str:
+    """读一封邮件的全文。搜索结果里的 body 只有开头，开头里没有答案时，用这个工具读那一封。
+
+    email_id：邮件的 id，从 search_emails_tool 的结果里拿。
+    """
+    emails = _emails if _emails is not None else load_emails()
+    for email in emails:
+        if email["id"] == email_id:
+            return email
+    return f"没有 id 是 {email_id} 的邮件，先用 search_emails_tool 查到正确的 id。"
 
 
 def set_emails(emails):
