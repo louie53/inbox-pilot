@@ -3,7 +3,7 @@ from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END
 
-from inbox_pilot.graph import build_graph, route_after_model
+from inbox_pilot.graph import build_graph, route_after_model, system_message
 
 
 def test_route_to_tools_when_model_calls_a_tool():
@@ -42,6 +42,18 @@ def test_graph_calls_tool_then_answers():
     assert messages[-1].content == "找到 2 封 UrbanThreads 的邮件。"
 
 
+def test_graph_can_read_one_email():
+    # The model asks for one email, and the graph has the tool to get it
+    fake_model = GenericFakeChatModel(messages=iter([
+        AIMessage(content="", tool_calls=[{"name": "read_email_tool", "args": {"email_id": "e01"}, "id": "call_1"}]),
+        AIMessage(content="Here you are."),
+    ]))
+
+    result = build_graph(fake_model).invoke({"messages": [HumanMessage("What does that one say?")]})
+
+    assert '"id": "e01"' in result["messages"][2].content
+
+
 def test_graph_remembers_history_within_same_thread():
     # 假模型按顺序回答 答1、答2、答3；这次不调工具，只看"记不记得"
     fake_model = GenericFakeChatModel(messages=iter([AIMessage("答1"), AIMessage("答2"), AIMessage("答3")]))
@@ -58,3 +70,8 @@ def test_graph_remembers_history_within_same_thread():
     # 换一个对话 b：从头开始，看不到 a 的内容
     result = app.invoke({"messages": [HumanMessage("问3")]}, chat_b)
     assert [m.content for m in result["messages"]] == ["问3", "答3"]
+
+
+def test_the_rules_ask_for_the_ids_of_the_emails():
+    # sources.py looks for them. Without this rule every answer would come without its emails, and nothing would say so
+    assert "[[" in system_message("2026-12-30").content

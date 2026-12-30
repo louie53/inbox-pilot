@@ -33,3 +33,14 @@ def test_main_answers_one_question_then_exits(monkeypatch, capsys):
     out = capsys.readouterr().out  # 拿到 main() 打印的所有内容
     assert "调用 search_emails_tool" in out
     assert "助手：找到 2 封 UrbanThreads 的邮件。" in out
+
+
+def test_main_does_not_show_the_ids(monkeypatch, capsys):
+    # The model writes them for the web page, which opens the email. Here you can only read
+    monkeypatch.setattr(cli, "get_llm", lambda: FakeLLM([AIMessage("The sale ends on Thursday [[e01]].")]))
+    inputs = iter(["When does the sale end?", ""])
+    monkeypatch.setattr("builtins.input", lambda prompt="": next(inputs))
+
+    cli.main()
+
+    assert "The sale ends on Thursday.\n" in capsys.readouterr().out

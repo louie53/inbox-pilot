@@ -56,7 +56,7 @@ const zh = {
   notOnly: (title: string) => `不只问${title}`,
   send: "发送",
   examples: [
-    "Rust 聚会讲什么？",
+    "最近有什么活动？",
     "哪些活动要提前报名？",
     "最近有什么会自动扣钱？",
   ],
@@ -116,7 +116,6 @@ const zh = {
   // The page with the chat
   askHello: "想问什么？",
   askHint: "答案来自你的邮件，点开能看原文。",
-  askNotYet: "聊天还没接上后端，现在问了也没有回答。",
   closeChat: "回到主页",
 
   // What you put in the calendar yourself
@@ -311,7 +310,7 @@ const en: typeof zh = {
   notOnly: (title) => `Not only about ${title}`,
   send: "Send",
   examples: [
-    "What is the Rust meetup about?",
+    "What events are coming up?",
     "Which events need sign-up?",
     "What will I pay for soon?",
   ],
@@ -369,7 +368,6 @@ const en: typeof zh = {
 
   askHello: "What do you want to know?",
   askHint: "Answers come from your email, and you can open the originals.",
-  askNotYet: "The chat is not connected yet, so you will not get an answer.",
   closeChat: "Back",
 
   tapADay: "Tap a day to add something",

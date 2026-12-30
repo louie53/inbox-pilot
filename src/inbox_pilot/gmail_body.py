@@ -1,5 +1,9 @@
 import base64
 from bs4 import BeautifulSoup
+import re
+
+INVISIBLE = "[\u00ad\u034f\u200b-\u200f\ufeff]"  # takes up room, but nobody can see it
+SPACES = r"[^\S\n]+"  # any run of spaces, but not a line break
 
 
 def find_part(part, mime_type):
@@ -18,4 +22,11 @@ def extract_body(payload):
     text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True)
     if not text:
         text = find_part(payload, "text/plain")
+    text = clean_text(text)
     return text[:2000]
+
+
+def clean_text(text):
+    text = re.sub(INVISIBLE, "", text)
+    text = re.sub(SPACES, " ", text)
+    return text.strip()

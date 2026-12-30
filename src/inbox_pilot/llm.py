@@ -32,4 +32,5 @@ class UsageLogger(BaseCallbackHandler):
             input_tokens=usage["input_tokens"],
             cache_read_tokens=usage["input_token_details"].get("cache_read", 0),
             output_tokens=usage["output_tokens"],
+            tools=[call["name"] for call in message.tool_calls]
         )
