@@ -1,6 +1,10 @@
 import base64
 
+from inbox_pilot import gmail_body
 from inbox_pilot.gmail_body import extract_body, find_part
+
+# Newsletters fill up the preview line in your inbox with these. Nobody can see them, but the model pays for every one
+PADDING = "\u034f \u200c\u00a0\ufeff\u200b " * 60
 
 
 def encode(data):
@@ -119,6 +123,27 @@ def test_extract_body_keeps_at_most_2000_characters():
     # 太长的邮件又慢又费 token，留开头 2000 个字；HTML 和纯文本都要截
     assert extract_body(leaf("text/html", "<p>" + "a" * 5000 + "</p>")) == "a" * 2000
     assert extract_body(leaf("text/plain", "a" * 5000)) == "a" * 2000
+
+
+def test_clean_text_takes_out_what_nobody_can_see():
+    # \u00ad is a place where a long word may be split. The word itself has to stay in one piece
+    assert gmail_body.clean_text("Rust meet\u00adup" + PADDING + "Monday at 18:00") == "Rust meetup Monday at 18:00"
+
+
+def test_clean_text_leaves_no_gap_at_the_start():
+    assert gmail_body.clean_text(PADDING + "Rust meetup") == "Rust meetup"
+
+
+def test_clean_text_keeps_every_line_and_every_letter():
+    text = "Kia ora, Māori café 🎉\n你好\nSee you on Monday"
+    assert gmail_body.clean_text(text) == text
+
+
+def test_extract_body_cleans_before_it_cuts():
+    # The other way round, the 2000 characters are used up before the first real word
+    mail = leaf("text/html", f"<p>{PADDING * 10}</p><p>Jan 8</p>")
+
+    assert extract_body(mail) == "Jan 8"
 
 
 def test_extract_body_is_empty_when_there_is_no_text():
