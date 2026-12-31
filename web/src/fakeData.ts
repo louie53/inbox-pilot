@@ -359,7 +359,7 @@ export const fakeHome: Home = {
 export const fakeHomeAfterCheck: Home = {
   today: "2026-12-24",
   checked_at: "2026-12-24T20:00:00",
-  checked_count: 30,
+  checked_count: 3,
   items: [
     rust,
     fruit,

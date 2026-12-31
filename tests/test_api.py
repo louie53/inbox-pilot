@@ -237,13 +237,46 @@ def test_a_check_logs_every_time_it_asks_the_model(client, tmp_path):
 
 
 def test_get_inbox_asks_gmail_for_the_last_30_days(monkeypatch):
-    def fetch(service, n=30, q=None):
+    def fetch(service, n=30, q=None, skip=()):
         return [service, n, q]
 
     monkeypatch.setattr(api, "get_service", lambda: "gmail")
     monkeypatch.setattr(api, "fetch_recent_emails", fetch)
 
-    assert api.get_inbox() == ["gmail", 100, "newer_than:30d"]  # 100 emails at most
+    nothing_saved = {"emails": [], "labels": {}}
+    assert api.get_inbox(nothing_saved) == ["gmail", 100, "newer_than:30d"]  # 100 emails at most
+
+
+def test_a_check_does_not_download_what_is_saved_already(client, two_emails, monkeypatch):
+    # The real get_inbox runs here, only Gmail and the model are made up
+    app.dependency_overrides[get_llm] = lambda: FakeLLM()
+    skipped = []
+
+    def fetch(service, n=30, q=None, skip=()):
+        skipped.extend(skip)
+        return []
+
+    monkeypatch.setattr(api, "get_service", lambda: "gmail")
+    monkeypatch.setattr(api, "fetch_recent_emails", fetch)
+
+    client.post("/api/check")
+
+    assert sorted(skipped) == ["a", "b"]
+
+
+def test_a_check_counts_only_the_new_emails(client, two_emails, monkeypatch):
+    # The page shows this number as "3 new", or as "nothing new" when it is 0
+    app.dependency_overrides[get_llm] = lambda: FakeLLM()
+    new = {"id": "c", "from": "info@meetup.example", "date": "2026-12-22T09:00:00", "subject": "Go Auckland", "body": ""}
+
+    def fetch(service, n=30, q=None, skip=()):
+        return [email for email in [new, *two_emails] if email["id"] not in skip]
+
+    monkeypatch.setattr(api, "get_service", lambda: "gmail")
+    monkeypatch.setattr(api, "fetch_recent_emails", fetch)
+
+    assert client.post("/api/check").json()["checked_count"] == 1  # a and b are saved already
+    assert client.post("/api/check").json()["checked_count"] == 0  # now c is too
 
 
 def test_the_saved_file_stays_out_of_git():

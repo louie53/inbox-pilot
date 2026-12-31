@@ -78,9 +78,16 @@ def test_fetch_recent_emails_reads_the_whole_mail_not_just_the_snippet():
 class RecordingMessages(FakeMessages):
     q = "还没调用过 list"
 
+    def __init__(self):
+        self.downloaded = []  # the ids that get was called with
+
     def list(self, userId, maxResults, q=None, **kwargs):
         self.q = q
         return super().list(userId, maxResults)
+
+    def get(self, userId, id, **kwargs):
+        self.downloaded.append(id)
+        return super().get(userId, id, **kwargs)
 
 
 class RecordingService:
@@ -110,3 +117,22 @@ def test_fetch_recent_emails_gets_every_mail_when_there_is_no_search():
     fetch_recent_emails(service, n=2)
 
     assert not service.recording.q
+
+
+def test_fetch_recent_emails_does_not_download_a_saved_email_again():
+    # list only gives the ids, that is quick. Every get downloads a whole email, that is the slow part
+    service = RecordingService()
+
+    emails = fetch_recent_emails(service, n=2, skip={"a"})
+
+    assert service.recording.downloaded == ["b"]
+    assert [e["id"] for e in emails] == ["b"]
+
+
+def test_fetch_recent_emails_downloads_all_of_them_without_skip():
+    service = RecordingService()
+
+    emails = fetch_recent_emails(service, n=2)
+
+    assert service.recording.downloaded == ["a", "b"]
+    assert [e["id"] for e in emails] == ["a", "b"]

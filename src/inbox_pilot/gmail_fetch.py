@@ -9,17 +9,18 @@ def get_service():
     return build('gmail', 'v1', credentials=credentials)
 
 
-def list_recent(service, n=5, q=None):
+def list_recent(service, n=5, q=None, skip=()):
     res = service.users().messages().list(userId="me", maxResults=n, q=q).execute()
     messages = res.get("messages", [])
     emails = list()
     for m in messages:
         m_id = m["id"]
+        if m_id in skip: continue
         email = service.users().messages().get(userId="me", id=m_id, format="full").execute()
         emails.append(email)
     return emails
 
 
-def fetch_recent_emails(service, n=30, q: str = None):
-    emails = list_recent(service, n, q)
+def fetch_recent_emails(service, n=30, q: str = None, skip=()):
+    emails = list_recent(service, n, q, skip)
     return [to_email(m) for m in emails]
