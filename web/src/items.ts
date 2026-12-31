@@ -76,7 +76,7 @@ export function forBrief(items: Item[], remind: Category[]) {
   );
 }
 
-// 上次 08:00，看了 30 封. With the day too if it was not today
+// 上次 08:00，有 3 封新的. With the day too if it was not today
 export function lastCheck(home: Home, lang: Lang) {
   const t = text[lang];
   if (home.checked_at === null) return t.neverChecked;

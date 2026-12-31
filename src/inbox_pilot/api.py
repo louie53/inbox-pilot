@@ -43,17 +43,17 @@ def get_today() -> str:
     return date.today().isoformat()
 
 
-def get_inbox():
-    service = get_service()
-    return fetch_recent_emails(service, 100, "newer_than:30d")
-
-
 def get_now():
     return datetime.now().isoformat(timespec="seconds")
 
 
 def get_saved():
     return load_results(SAVED_PATH)
+
+
+def get_inbox(saved=Depends(get_saved)):
+    service = get_service()
+    return fetch_recent_emails(service, 100, "newer_than:30d", saved["labels"])
 
 
 @app.get("/api/home")

@@ -24,7 +24,8 @@ const zh = {
   checking: "正在检查…",
   checkFailed: "没成，再试一次",
   lastCheck: (time: string) => `上次 ${time}`,
-  checkedCount: (count: number) => `，看了 ${count} 封`,
+  checkedCount: (count: number) =>
+    count === 0 ? "，没有新邮件" : `，有 ${count} 封新的`,
   neverChecked: "还没检查过邮件",
 
   // Morning brief
@@ -277,7 +278,7 @@ const en: typeof zh = {
   checking: "Checking…",
   checkFailed: "Failed, try again",
   lastCheck: (time) => `Checked ${time}`,
-  checkedCount: (count) => `, ${count} emails`,
+  checkedCount: (count) => (count === 0 ? ", nothing new" : `, ${count} new`),
   neverChecked: "Not checked yet",
 
   greetings: {
