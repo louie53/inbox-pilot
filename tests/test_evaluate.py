@@ -1,3 +1,4 @@
+from inbox_pilot import evaluate
 from inbox_pilot.classify import EmailLabel
 from inbox_pilot.evaluate import accuracy, predict
 
@@ -66,3 +67,39 @@ def test_predict_says_which_email_failed(capsys):
     printed = capsys.readouterr().out
     assert "a1b2" in printed
     assert "模型没按格式回答" in printed
+
+
+# How good is a search? ranked_ids is what it gave, the best one first. relevant_ids are all the right answers
+
+
+def test_precision_is_the_share_of_right_ones():
+    assert evaluate.precision_at_k(["a", "b", "c", "d"], {"a", "c"}, k=4) == 2 / 4
+
+
+def test_precision_only_looks_at_the_first_k():
+    # c and d are right as well, but they come too late
+    assert evaluate.precision_at_k(["a", "b", "c", "d"], {"a", "c", "d"}, k=2) == 1 / 2
+
+
+def test_precision_when_fewer_than_k_came_back():
+    # Still divided by k: an empty place counts as a wrong one
+    assert evaluate.precision_at_k(["a", "b"], {"a", "b", "c"}, k=10) == 2 / 10
+
+
+def test_precision_is_zero_when_nothing_came_back():
+    assert evaluate.precision_at_k([], {"a"}, k=10) == 0
+
+
+def test_reciprocal_rank_is_higher_when_the_right_one_comes_earlier():
+    assert evaluate.reciprocal_rank(["a", "b", "c", "d"], {"a"}) == 1
+    assert evaluate.reciprocal_rank(["b", "a", "c", "d"], {"a"}) == 1 / 2
+    assert evaluate.reciprocal_rank(["b", "c", "d", "a"], {"a"}) == 1 / 4
+
+
+def test_reciprocal_rank_only_counts_the_first_right_one():
+    assert evaluate.reciprocal_rank(["b", "a", "c"], {"a", "c"}) == 1 / 2
+
+
+def test_reciprocal_rank_is_zero_without_a_right_one():
+    assert evaluate.reciprocal_rank(["b", "c"], {"a"}) == 0
+    assert evaluate.reciprocal_rank([], {"a"}) == 0
