@@ -23,6 +23,21 @@ def predict(emails, llm):
     return predictions
 
 
+def precision_at_k(ranked_ids, relevant_ids, k):
+    count = 0
+    for ranked_id in ranked_ids[:k]:
+        if ranked_id in relevant_ids:
+            count += 1
+    return count / k
+
+
+def reciprocal_rank(ranked_ids, relevant_ids):
+    for rank, email_id in enumerate(ranked_ids, start=1):
+        if email_id in relevant_ids:
+            return 1 / rank
+    return 0
+
+
 if __name__ == "__main__":
     EMAILS = Path(__file__).resolve().parents[2] / "data" / "eval_emails.json"
     LABELS = Path(__file__).resolve().parents[2] / "data" / "eval_labels.json"

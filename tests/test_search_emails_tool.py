@@ -8,7 +8,7 @@ LONG_BODY = "We meet on Monday at 18:00. " + "And so on. " * 160 + "Please ring 
 
 def test_tool_loads_emails_by_itself():
     result = search_emails_tool.invoke({"query": "urbanthreads"})
-    assert [e["id"] for e in result] == ["e01", "e06"]
+    assert sorted(e["id"] for e in result) == ["e01", "e06"]
 
 
 @pytest.fixture
@@ -24,7 +24,8 @@ def saved(monkeypatch):
 
 def test_a_search_gives_only_the_start_of_every_email(saved):
     # The model costs money for every word it reads, and most real emails are long
-    found = search_emails_tool.invoke({"query": "meetup"})
+    # Put in order by id, because this is not about which one comes first
+    found = sorted(search_emails_tool.invoke({"query": "meetup"}), key=lambda email: email["id"])
 
     assert [email["id"] for email in found] == ["g1", "g2"]
     assert found[0]["body"] == LONG_BODY[:200]
