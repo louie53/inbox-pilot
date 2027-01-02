@@ -16,7 +16,7 @@ def test_no_query_returns_all_newest_first():
 
 
 def test_query_matches_subject_body_and_from_case_insensitive():
-    assert ids(search_emails(MAILS, query="sale")) == ["c", "a"]  # a 的主题、c 的正文
+    assert sorted(ids(search_emails(MAILS, query="sale"))) == ["a", "c"]  # a 的主题、c 的正文
     assert ids(search_emails(MAILS, query="MEETUP")) == ["b"]  # 发件人 + 主题
     assert ids(search_emails(MAILS, query="周四")) == ["b"]  # 中文
 
@@ -54,4 +54,39 @@ def test_does_not_modify_input_order():
 
 def test_works_on_real_fake_data():
     emails = load_emails()
-    assert ids(search_emails(emails, query="urbanthreads")) == ["e01", "e06"]
+    assert sorted(ids(search_emails(emails, query="urbanthreads"))) == ["e01", "e06"]
+
+
+# With a query the best match comes first. Without one it is still the newest
+
+
+def test_the_best_match_comes_first_and_not_the_newest():
+    # Only e02 is about running shoes. e05 is newer, but all it has is the word off
+    found = ids(search_emails(load_emails(), query="running shoes off"))
+
+    assert found[0] == "e02"
+    assert sorted(found) == ["e02", "e05", "e07"]
+
+
+def test_the_newest_comes_first_when_two_match_equally_well():
+    old = {**A, "id": "old"}
+    new = {**A, "id": "new", "date": "2026-12-09T09:00:00"}
+
+    assert ids(search_emails([old, new], query="shoes")) == ["new", "old"]
+
+
+def test_word_endings_do_not_matter_but_a_piece_of_a_word_is_no_match():
+    assert ids(search_emails(MAILS, query="meetups")) == ["b"]
+    assert search_emails(MAILS, query="ale") == []  # a piece of sale
+
+
+def test_the_limit_keeps_the_best_matches():
+    assert ids(search_emails(load_emails(), query="running shoes off", limit=1)) == ["e02"]
+
+
+def test_emails_outside_the_dates_do_not_use_up_the_limit():
+    # Ten old ones match better, but the only one inside the dates still has to come back
+    better = [{**A, "id": f"old{i}", "subject": "shoes shoes shoes"} for i in range(10)]
+    wanted = {**C, "body": "shoes"}
+
+    assert ids(search_emails([*better, wanted], query="shoes", after="2026-12-05")) == ["c"]
