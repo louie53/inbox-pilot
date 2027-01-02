@@ -14,6 +14,9 @@ dependencies = [
     "beautifulsoup4>=4.15.0",
     "fastapi>=0.168.5",
     "uvicorn>=0.58.0",
+    "jieba>=0.42.1",
+    "pystemmer>=3.2.1",
+    "bm25s>=0.3.18",
 ]
 
 [dependency-groups]
